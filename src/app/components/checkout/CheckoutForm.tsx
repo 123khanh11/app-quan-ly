@@ -300,23 +300,34 @@ export function CheckoutForm({ onClose, onShippingFeeChange, onLoadingChange }: 
     if (selectedOrderItems.length > 0 && typeof window !== 'undefined' && (window as any).fbq) {
       const fbq = (window as any).fbq
       
+      // Calculate total value from items (excluding shipping for item prices)
+      const itemsTotal = selectedOrderItems.reduce((sum, item) => {
+        return sum + ((item.price || 0) * (item.quantity || 1))
+      }, 0)
+      
+      // Use total with shipping as the value for ROAS calculation
+      const purchaseValue = totalWithShipping > 0 ? totalWithShipping : itemsTotal
+      
       fbq('track', 'Purchase', {
-        value: totalWithShipping,
+        value: purchaseValue, // Must be > 0
         currency: 'VND',
         content_type: 'product_group',
         num_items: selectedOrderItems.length,
         contents: selectedOrderItems.map(item => ({
           id: item.product_id.toString(),
-          quantity: item.quantity,
+          quantity: item.quantity || 1,
           title: item.name,
-          price: item.price,
+          price: item.price || 0, // Individual item price
         })),
       })
       
       console.log('📊 Facebook Pixel Purchase event sent:', {
-        value: totalWithShipping,
+        value: purchaseValue,
         currency: 'VND',
         num_items: selectedOrderItems.length,
+        itemsTotal: itemsTotal,
+        shippingFee: finalShippingFee,
+        totalWithShipping: totalWithShipping,
       })
     }
     
