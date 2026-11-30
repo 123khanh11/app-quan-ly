@@ -10,7 +10,7 @@
       <meta name="description" content="Create a user-friendly online store interface that enhances shopping experiences for customers and boosts sales for businesses." />
       <meta name="robots" content="noindex, nofollow" />
       
-      <!-- Google Analytics -->
+      <!-- Google Analytics 4 -->
       <script async src="https://www.googletagmanager.com/gtag/js?id=G-TQM6PBWMVR"></script>
       <script>
         window.dataLayer = window.dataLayer || [];
@@ -19,12 +19,13 @@
         // Disable auto page_view to prevent duplication in SPA
         // Manual tracking via React Router in App.tsx
         gtag('config', 'G-TQM6PBWMVR', {
-          'send_page_view': false
+          'send_page_view': false,
+          'anonymize_ip': true
         });
         console.log('✅ Google Analytics 4 initialized (manual page_view tracking)');
         console.log('🔗 GA4 Measurement ID: G-TQM6PBWMVR');
       </script>
-      <!-- End Google Analytics -->
+      <!-- End GA4 -->
 
       <!-- Facebook Pixel Code -->
       <script>
