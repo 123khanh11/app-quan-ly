@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react'
 import { supabase } from '@/services/supabase'
+import { ga4Analytics, GA4Product } from '@/services/ga4Analytics'
 
 export interface CartItem {
   id?: string
@@ -214,6 +215,21 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           height: item.height,
         })
       }
+      
+      // Track GA4 add_to_cart event
+      const ga4Product: GA4Product = {
+        item_id: item.product_id,
+        item_name: item.name,
+        price: item.price,
+        quantity: item.quantity,
+        item_variant: item.size || item.color ? `${item.color || ''}${item.size ? ' - ' + item.size : ''}`.trim() : undefined,
+      }
+      
+      ga4Analytics.trackAddToCart({
+        items: [ga4Product],
+        value: item.price * item.quantity,
+        currency: 'VND',
+      })
       
       saveCart(newItems)
       return newItems

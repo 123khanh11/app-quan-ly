@@ -16,9 +16,13 @@
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
-        gtag('config', 'G-TQM6PBWMVR');
-        console.log('✅ Google Analytics initialized');
-        console.log('🔗 GA ID: G-TQM6PBWMVR');
+        // Disable auto page_view to prevent duplication in SPA
+        // Manual tracking via React Router in App.tsx
+        gtag('config', 'G-TQM6PBWMVR', {
+          'send_page_view': false
+        });
+        console.log('✅ Google Analytics 4 initialized (manual page_view tracking)');
+        console.log('🔗 GA4 Measurement ID: G-TQM6PBWMVR');
       </script>
       <!-- End Google Analytics -->
 

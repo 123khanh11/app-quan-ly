@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
-import { BrowserRouter, Routes, Route, useNavigate, useParams } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useNavigate, useParams, useLocation } from "react-router-dom";
 import { CartProvider, useCart } from "@/app/context/CartContext";
 import { FavoritesProvider } from "@/app/context/FavoritesContext";
+import { ga4Analytics } from "@/services/ga4Analytics";
 import { ShopHome } from "@/app/components/shop/ShopHome";
 import { CartPage } from "@/app/components/shop/Cart";
 import { OrderTrackingPage } from "@/app/components/shop/OrderTracking";
@@ -39,6 +40,18 @@ function ProductDetailPageRoute() {
   );
 }
 
+/**
+ * Get page title for GA4 tracking based on route
+ */
+function getPageTitle(pathname: string): string {
+  if (pathname === '/') return 'Shop Home';
+  if (pathname === '/cart') return 'Shopping Cart';
+  if (pathname === '/favorites') return 'Favorites';
+  if (pathname.startsWith('/products/')) return 'Product Details';
+  if (pathname.startsWith('/order/')) return 'Order Tracking';
+  return 'E-commerce Store';
+}
+
 function AppContent() {
   const [currentPage, setCurrentPage] = useState<"shop" | "cart" | "order" | "favorites">("shop");
   const [selectedOrderId, setSelectedOrderId] = useState<string>("");
@@ -49,6 +62,17 @@ function AppContent() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const { cartCount } = useCart();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Track page view on route change (GA4)
+  useEffect(() => {
+    const pageTitle = getPageTitle(location.pathname);
+    ga4Analytics.trackPageView({
+      page_path: location.pathname,
+      page_title: pageTitle,
+      page_location: window.location.href,
+    });
+  }, [location.pathname]);
 
   // Check auth on mount
   useEffect(() => {

@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useCart } from '@/app/context/CartContext'
 import { supabase } from '@/services/supabase'
 import { promotionService } from '@/services/promotionService'
+import { ga4Analytics, GA4Product } from '@/services/ga4Analytics'
 import { useShippingFee, formatShippingFee, getShippingFeeBreakdown } from '@/hooks/useShippingFee'
 import { PaymentModal } from './PaymentModal'
 
@@ -292,44 +293,31 @@ export function CheckoutForm({ onClose, onShippingFeeChange, onLoadingChange }: 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     
-    // 📊 Track Purchase event when user starts checkout (clicks Xác Nhận)
     const selectedOrderItems = cartItems.filter(item => 
       selectedItems.has(`${item.product_id}-${item.color}-${item.size}`)
     )
     
-    if (selectedOrderItems.length > 0 && typeof window !== 'undefined' && (window as any).fbq) {
-      const fbq = (window as any).fbq
-      
-      // Calculate total value from items (excluding shipping for item prices)
-      const itemsTotal = selectedOrderItems.reduce((sum, item) => {
-        return sum + ((item.price || 0) * (item.quantity || 1))
-      }, 0)
-      
-      // Use total with shipping as the value for ROAS calculation
-      const purchaseValue = totalWithShipping > 0 ? totalWithShipping : itemsTotal
-      
-      fbq('track', 'Purchase', {
-        value: purchaseValue, // Must be > 0
-        currency: 'VND',
-        content_type: 'product_group',
-        num_items: selectedOrderItems.length,
-        contents: selectedOrderItems.map(item => ({
-          id: item.product_id.toString(),
-          quantity: item.quantity || 1,
-          title: item.name,
-          price: item.price || 0, // Individual item price
-        })),
-      })
-      
-      console.log('📊 Facebook Pixel Purchase event sent:', {
-        value: purchaseValue,
-        currency: 'VND',
-        num_items: selectedOrderItems.length,
-        itemsTotal: itemsTotal,
-        shippingFee: finalShippingFee,
-        totalWithShipping: totalWithShipping,
-      })
+    if (selectedOrderItems.length === 0) {
+      alert('Vui lòng chọn ít nhất một sản phẩm')
+      return
     }
+
+    // Track GA4 begin_checkout event
+    const ga4Items: GA4Product[] = selectedOrderItems.map(item => ({
+      item_id: item.product_id,
+      item_name: item.name,
+      price: item.price,
+      quantity: item.quantity,
+      item_variant: item.size || item.color ? `${item.color || ''}${item.size ? ' - ' + item.size : ''}`.trim() : undefined,
+    }))
+
+    ga4Analytics.trackBeginCheckout({
+      items: ga4Items,
+      value: totalWithShipping,
+      currency: 'VND',
+    })
+
+    console.log('🏁 [GA4] begin_checkout tracked')
     
     setShowPaymentModal(true)
   }
@@ -428,6 +416,28 @@ export function CheckoutForm({ onClose, onShippingFeeChange, onLoadingChange }: 
       if (!transferResponse.ok) throw new Error(transferResult.error || 'Failed to create payment transfer')
 
       const paymentTransferId = transferResult.payment_transfer_id
+
+      // Track GA4 purchase event after Supabase confirms order creation
+      const selectedOrderItems = cartItems.filter(item => 
+        selectedItems.has(`${item.product_id}-${item.color}-${item.size}`)
+      )
+      
+      const ga4Items: GA4Product[] = selectedOrderItems.map(item => ({
+        item_id: item.product_id,
+        item_name: item.name,
+        price: item.price,
+        quantity: item.quantity,
+        item_variant: item.size || item.color ? `${item.color || ''}${item.size ? ' - ' + item.size : ''}`.trim() : undefined,
+      }))
+
+      ga4Analytics.trackPurchase({
+        transaction_id: orderId, // Use actual Supabase order ID
+        value: totalWithShipping,
+        currency: 'VND',
+        items: ga4Items,
+      })
+
+      console.log('✅ [GA4] purchase tracked with transaction_id:', orderId)
 
       setCreatedOrderId(orderId)
       clearCart()

@@ -5,11 +5,27 @@
       
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
-      <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://connect.facebook.net; img-src 'self' data: https:; connect-src 'self' https://connect.facebook.net https://*.facebook.com https://*.facebook.net https://*.graph.facebook.com; frame-src 'self' https://www.facebook.com; style-src 'self' 'unsafe-inline';">
+      <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://connect.facebook.net https://t.facebook.com https://vercel.live https://www.googletagmanager.com *.facebook.com; img-src 'self' data: https:; connect-src 'self' https://edtxexnhpbipcecceoop.supabase.co https://supabase.co *.supabase.co accounts.google.com googleapis.com https://connect.facebook.net https://t.facebook.com https://*.facebook.com https://*.facebook.net https://*.graph.facebook.com https://9g-ac6a647e3798428284c03f22dad79a04.ecs.us-east-1.on.aws https://n2n5o3nlb661.cloud.run https://www.google-analytics.com www.facebook.com facebook.com; frame-src 'self' https://supabase.co https://edtxexnhpbipcecceoop.supabase.co www.facebook.com facebook.com *.facebook.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com;" />
       <title>E-commerce website interface</title>
       <meta name="description" content="Create a user-friendly online store interface that enhances shopping experiences for customers and boosts sales for businesses." />
       <meta name="robots" content="noindex, nofollow" />
       
+      <!-- Google Analytics -->
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-TQM6PBWMVR"></script>
+      <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        // Disable auto page_view to prevent duplication in SPA
+        // Manual tracking via React Router in App.tsx
+        gtag('config', 'G-TQM6PBWMVR', {
+          'send_page_view': false
+        });
+        console.log('✅ Google Analytics 4 initialized (manual page_view tracking)');
+        console.log('🔗 GA4 Measurement ID: G-TQM6PBWMVR');
+      </script>
+      <!-- End Google Analytics -->
+
       <!-- Facebook Pixel Code -->
       <script>
         !function(f,b,e,v,n,t,s)
@@ -22,16 +38,8 @@
         'https://connect.facebook.net/en_US/fbevents.js');
         fbq('init', '1823205972392139');
         fbq('track', 'PageView');
-        console.log('✅ Meta Pixel initialized on page load');
+        console.log('✅ Meta Pixel initialized with PageView');
         console.log('🔗 Pixel ID: 1823205972392139');
-        console.log('📍 Current URL:', window.location.href);
-        
-        // Expose fbq globally for manual testing
-        window.testPixelEvent = function(eventName, data) {
-          fbq('track', eventName, data || {});
-          console.log('📤 Test event sent:', eventName, data);
-        };
-        console.log('💡 Test: window.testPixelEvent("AddToCart", {value: 100, currency: "VND"})');
       </script>
       <!-- End Facebook Pixel Code -->
       
@@ -51,7 +59,7 @@
         }
       </style>
       
-      <script type="module" crossorigin src="/assets/index-CfdH21sZ.js"></script>
+      <script type="module" crossorigin src="/assets/index-BpEVuYIG.js"></script>
       <link rel="stylesheet" crossorigin href="/assets/index-ERHVHvjl.css">
     </head>
 

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Trash2, ShoppingCart, Plus, Minus } from 'lucide-react'
 import { useCart } from '@/app/context/CartContext'
 import { promotionService } from '@/services/promotionService'
+import { ga4Analytics, GA4Product } from '@/services/ga4Analytics'
 import { CheckoutForm } from '@/app/components/checkout/CheckoutForm'
 
 export function CartPage() {
@@ -10,6 +11,27 @@ export function CartPage() {
   const [shippingFee, setShippingFee] = useState<number>(40000) // Default shipping fee
   const [loadingShipping, setLoadingShipping] = useState(false)
   const [appliedPromotion, setAppliedPromotion] = useState<any>(null)
+
+  // Track GA4 view_cart event when component mounts or cartItems changes
+  useEffect(() => {
+    if (cartItems.length > 0) {
+      const ga4Items: GA4Product[] = cartItems.map(item => ({
+        item_id: item.product_id,
+        item_name: item.name,
+        price: item.price,
+        quantity: item.quantity,
+        item_variant: item.size || item.color ? `${item.color || ''}${item.size ? ' - ' + item.size : ''}`.trim() : undefined,
+      }))
+
+      const totalValue = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0)
+
+      ga4Analytics.trackViewCart({
+        items: ga4Items,
+        value: totalValue,
+        currency: 'VND',
+      })
+    }
+  }, [cartItems.length]) // Track when number of items changes
 
   // Check for free shipping promotion
   useEffect(() => {

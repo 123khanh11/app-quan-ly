@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { supabase, getProductsByCategory, getProductDetails, ProductDetail } from '@/services/supabase'
 import { promotionService, ProductPromotion } from '@/services/promotionService'
+import { ga4Analytics, GA4Product } from '@/services/ga4Analytics'
 import { ChevronLeft, ChevronRight, ShoppingCart } from 'lucide-react'
 import { useCart } from '@/app/context/CartContext'
 import { useNavigate } from 'react-router-dom'
@@ -82,6 +83,20 @@ export function ProductDetailPage({ productId, onBack, onNavigate }: ProductDeta
           const similar = await getProductsByCategory(productData.category_id, productId)
           setSimilarProducts(similar)
         }
+
+        // Track GA4 view_item event
+        const ga4Product: GA4Product = {
+          item_id: productData.product_id,
+          item_name: productData.product_name,
+          price: productData.product_price,
+          item_category: productData.category_name,
+        }
+        
+        ga4Analytics.trackViewItem({
+          items: [ga4Product],
+          value: productData.product_price,
+          currency: 'VND',
+        })
       } catch (err) {
         console.error('Error loading product:', err)
         setError(err instanceof Error ? err.message : 'Failed to load product')
