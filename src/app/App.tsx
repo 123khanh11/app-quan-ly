@@ -110,9 +110,11 @@ function AppContent() {
     try {
       console.log('🔄 Starting logout...');
       
-      // Save cart before clearing storage
+      // Save cart and favorites before clearing storage
       const cartBackup = localStorage.getItem('shopping_cart');
       const favoritesBackup = localStorage.getItem('favorites');
+      // Save GA4 anti-duplicate cache
+      const ga4CacheBackup = sessionStorage.getItem('ga4_purchased_orders');
       
       // Sign out from Supabase
       const { error } = await supabase.auth.signOut();
@@ -122,20 +124,20 @@ function AppContent() {
         console.log('✅ Supabase signed out successfully');
       }
       
-      // Clear auth-related storage only, NOT cart/favorites
+      // Clear auth-related localStorage only (not sessionStorage to preserve GA4 cache across logout)
       localStorage.removeItem('supabase.auth.token');
       localStorage.removeItem('sb-token');
-      sessionStorage.clear();
       
-      // Restore cart and favorites
+      // Restore cart, favorites, and GA4 cache
       if (cartBackup) localStorage.setItem('shopping_cart', cartBackup);
       if (favoritesBackup) localStorage.setItem('favorites', favoritesBackup);
+      if (ga4CacheBackup) sessionStorage.setItem('ga4_purchased_orders', ga4CacheBackup);
       
       // Clear local state
       setUser(null);
       setIsProfileOpen(false);
       
-      console.log('✅ Auth cleared, cart & favorites preserved');
+      console.log('✅ Auth cleared, cart, favorites & GA4 cache preserved');
       
       // Navigate to home
       navigate('/');

@@ -394,50 +394,68 @@ export function CheckoutForm({ onClose, onShippingFeeChange, onLoadingChange }: 
 
       const orderId = orderResult.order.id
 
-      const bankAccount = '0865816910'
-      const bankName = 'MB Bank'
-
-      const transferResponse = await fetch('/api/payment-transfers', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          order_id: orderId,
-          user_id: userId || null,
-          transfer_content: transferContent,
-          qr_code_url: qrUrl,
-          bank_account: bankAccount,
-          bank_name: bankName,
-          amount: totalWithShipping,
-          payment_method: paymentMethod,
-        }),
-      })
-
-      const transferResult = await transferResponse.json()
-      if (!transferResponse.ok) throw new Error(transferResult.error || 'Failed to create payment transfer')
-
-      const paymentTransferId = transferResult.payment_transfer_id
-
-      // Track GA4 purchase event after Supabase confirms order creation
-      const selectedOrderItems = cartItems.filter(item => 
-        selectedItems.has(`${item.product_id}-${item.color}-${item.size}`)
-      )
-      
-      const ga4Items: GA4Product[] = selectedOrderItems.map(item => ({
+      // 🔥 Track GA4 purchase event immediately after order creation succeeds
+      // Not dependent on /api/payment-transfers success
+      // Build GA4 items from validated orderItems (same list sent to Supabase)
+      const ga4Items: GA4Product[] = orderItems.map(item => ({
         item_id: item.product_id,
-        item_name: item.name,
+        item_name: item.product_name,
         price: item.price,
         quantity: item.quantity,
-        item_variant: item.size || item.color ? `${item.color || ''}${item.size ? ' - ' + item.size : ''}`.trim() : undefined,
+        item_variant: item.color || item.size ? `${item.color || ''}${item.size ? ' - ' + item.size : ''}`.trim() : undefined,
       }))
+
+      // Calculate product subtotal (without shipping)
+      const productSubtotal = orderItems.reduce((sum, item) => sum + (item.price * item.quantity), 0)
 
       ga4Analytics.trackPurchase({
         transaction_id: orderId, // Use actual Supabase order ID
-        value: totalWithShipping,
+        value: productSubtotal, // Only product value (excluding shipping)
+        shipping: finalShippingFee, // Separate shipping fee per GA4 Ecommerce spec
         currency: 'VND',
         items: ga4Items,
       })
 
-      console.log('✅ [GA4] purchase tracked with transaction_id:', orderId)
+      console.log('✅ [GA4] purchase event sent with transaction_id:', orderId, {
+        productSubtotal,
+        shipping: finalShippingFee,
+        total: totalWithShipping,
+      })
+
+      // After GA4 tracked, attempt payment transfer
+      // If payment-transfers fails, purchase event is already recorded
+      const bankAccount = '0865816910'
+      const bankName = 'MB Bank'
+
+      let paymentTransferId: string | null = null
+
+      try {
+        const transferResponse = await fetch('/api/payment-transfers', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            order_id: orderId,
+            user_id: userId || null,
+            transfer_content: transferContent,
+            qr_code_url: qrUrl,
+            bank_account: bankAccount,
+            bank_name: bankName,
+            amount: totalWithShipping,
+            payment_method: paymentMethod,
+          }),
+        })
+
+        const transferResult = await transferResponse.json()
+        if (!transferResponse.ok) {
+          console.warn('⚠️ [CheckoutForm] Payment transfer creation failed, but order already created:', transferResult.error)
+          // Don't throw - order and purchase event already recorded
+        } else {
+          paymentTransferId = transferResult.payment_transfer_id
+        }
+      } catch (transferError) {
+        console.warn('⚠️ [CheckoutForm] Payment transfer error (order and GA4 purchase already recorded):', transferError)
+        // Don't throw - order and purchase event already recorded
+      }
 
       setCreatedOrderId(orderId)
       clearCart()
@@ -445,7 +463,9 @@ export function CheckoutForm({ onClose, onShippingFeeChange, onLoadingChange }: 
       let message = `✅ Đơn hàng được tạo!\nMã Đơn: ${orderId}\nTổng Tiền: ${(totalWithShipping || 0).toLocaleString()} VND`
       
       if (paymentMethod === 'bank_transfer') {
-        message += `\n\n💳 Mã Giao Dịch:\n${paymentTransferId}`
+        if (paymentTransferId) {
+          message += `\n\n💳 Mã Giao Dịch:\n${paymentTransferId}`
+        }
         message += `\n\n📱 Quý khách vui lòng chuyển khoản theo thông tin QR`
       } else if (paymentMethod === 'cod') {
         message += `\n\n📦 Quý khách sẽ trả tiền khi nhận hàng`

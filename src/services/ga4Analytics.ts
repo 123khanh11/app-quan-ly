@@ -55,10 +55,10 @@ export interface GA4BeginCheckoutParams {
 export interface GA4PurchaseParams {
   transaction_id: string
   affiliation?: string
-  value: number
+  value: number // Product subtotal (excluding shipping)
   currency: string
   tax?: number
-  shipping?: number
+  shipping?: number // Shipping fee (sent separately per GA4 Ecommerce spec)
   items: GA4Product[]
   coupon?: string
 }
@@ -210,6 +210,8 @@ export const ga4Analytics = {
    * Track purchase event
    * Called after order is successfully created in Supabase
    * Uses transaction_id to prevent duplicate tracking
+   * Value should be product subtotal (excluding shipping)
+   * Shipping should be sent separately
    */
   trackPurchase: (params: GA4PurchaseParams): void => {
     if (!ga4Analytics.isAvailable()) {
@@ -219,9 +221,20 @@ export const ga4Analytics = {
 
     try {
       // Check sessionStorage anti-duplicate layer (browser-level prevention)
-      const purchasedOrderIds = new Set(
-        JSON.parse(sessionStorage.getItem('ga4_purchased_orders') || '[]')
-      )
+      let purchasedOrderIds = new Set<string>()
+      
+      try {
+        const cached = sessionStorage.getItem('ga4_purchased_orders')
+        if (cached) {
+          const parsed = JSON.parse(cached)
+          if (Array.isArray(parsed)) {
+            purchasedOrderIds = new Set(parsed)
+          }
+        }
+      } catch (cacheError) {
+        console.warn('⚠️ [GA4] Error reading purchase cache:', cacheError)
+        // Continue tracking - cache read failure should not block event send
+      }
 
       if (purchasedOrderIds.has(params.transaction_id)) {
         console.log(
@@ -232,28 +245,45 @@ export const ga4Analytics = {
       }
 
       const gtag = (window as any).gtag
-      gtag('event', 'purchase', {
+      
+      // Build purchase event with product value only (not including shipping)
+      const purchaseEvent: any = {
         transaction_id: params.transaction_id,
         affiliation: params.affiliation,
-        value: params.value,
+        value: params.value, // Product subtotal only
         currency: params.currency,
         tax: params.tax,
-        shipping: params.shipping,
+        shipping: params.shipping, // Shipping sent separately per GA4 Ecommerce spec
         items: params.items,
         coupon: params.coupon,
-      })
-
-      // Record transaction_id AFTER successful event send
-      // (not before, to follow the requirement)
-      purchasedOrderIds.add(params.transaction_id)
-      sessionStorage.setItem(
-        'ga4_purchased_orders',
-        JSON.stringify(Array.from(purchasedOrderIds))
+      }
+      
+      // Remove undefined/null fields to keep event clean
+      Object.keys(purchaseEvent).forEach(key => 
+        purchaseEvent[key] === undefined && delete purchaseEvent[key]
       )
 
-      console.log('✅ [GA4] purchase tracked:', {
+      gtag('event', 'purchase', purchaseEvent)
+
+      // Record transaction_id AFTER gtag() call (assume success, not guaranteed)
+      // This follows the requirement: không đánh dấu trước khi gửi
+      purchasedOrderIds.add(params.transaction_id)
+      
+      try {
+        sessionStorage.setItem(
+          'ga4_purchased_orders',
+          JSON.stringify(Array.from(purchasedOrderIds))
+        )
+      } catch (writeError) {
+        console.warn('⚠️ [GA4] Error saving purchase cache:', writeError)
+        // Failure to save cache should not invalidate the purchase event send
+        // User can still re-purchase if sessionStorage unavailable on next attempt
+      }
+
+      console.log('✅ [GA4] purchase event sent:', {
         transaction_id: params.transaction_id,
         value: params.value,
+        shipping: params.shipping,
         items: params.items.length,
       })
     } catch (error) {
