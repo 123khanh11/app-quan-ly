@@ -30,7 +30,7 @@ export function FloatingContactPanel({ cartCount = 0, onCartClick }: FloatingCon
         className="flex items-center justify-center bg-blue-500 hover:bg-blue-600 text-white w-14 h-14 rounded-full font-bold transition-all shadow-lg hover:shadow-xl"
         title="Chat Zalo"
       >
-        <span className="text-2xl">💬</span>
+        <img src="/zalo-logo.svg" alt="Zalo" className="w-10 h-10" />
       </button>
 
       {/* Phone Button - BOTTOM 2 */}
