@@ -276,9 +276,48 @@ export function ShopHeader({ onNavigate, onSelectCategory }: { onNavigate?: (pag
       </div>
 
       {/* Orange Banner */}
-      <div className="bg-orange-500 text-white py-2 px-2 md:px-4 w-full text-center">
-        <div className="text-xs md:text-sm font-semibold">
-          KHÁM PHÁ CÁC GIẢI PHÁP PHỤ TÙNG XE MÁY & NÔNG NGHIỆP CỦA CHÚNG TÔI
+      <div className="bg-orange-500 text-white py-2 px-2 md:px-4 w-full">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-3">
+          {/* Text */}
+          <div className="text-xs md:text-sm font-semibold text-center md:text-left flex-1">
+            KHÁM PHÁ CÁC GIẢI PHÁP PHỤ TÙNG XE MÁY & NÔNG NGHIỆP CỦA CHÚNG TÔI
+          </div>
+
+          {/* Contact Buttons */}
+          <div className="flex gap-2 justify-center md:justify-end flex-shrink-0">
+            {/* Zalo Button */}
+            <button
+              onClick={() => window.open('https://zalo.me/0398298889', '_blank')}
+              className="flex items-center gap-1 bg-blue-500 hover:bg-blue-600 text-white px-3 py-1.5 rounded-full font-semibold transition-all shadow-md text-xs md:text-sm"
+              title="Chat Zalo"
+            >
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm0 2c5.514 0 10 4.486 10 10s-4.486 10-10 10S2 17.514 2 12 6.486 2 12 2zm3.5 7c-.276 0-.5.224-.5.5v4.5c0 .276.224.5.5.5h2c.276 0 .5-.224.5-.5V9.5c0-.276-.224-.5-.5-.5h-2zm-5 0c-.276 0-.5.224-.5.5v4.5c0 .276.224.5.5.5h2c.276 0 .5-.224.5-.5V9.5c0-.276-.224-.5-.5-.5h-2zm-5 0c-.276 0-.5.224-.5.5v4.5c0 .276.224.5.5.5h2c.276 0 .5-.224.5-.5V9.5c0-.276-.224-.5-.5-.5h-2z"/>
+              </svg>
+              <span className="hidden sm:inline">Zalo</span>
+            </button>
+
+            {/* Phone Button */}
+            <button
+              onClick={() => window.location.href = 'tel:0398298889'}
+              className="flex items-center gap-1 bg-green-500 hover:bg-green-600 text-white px-3 py-1.5 rounded-full font-semibold transition-all shadow-md text-xs md:text-sm"
+              title="Gọi điện thoại"
+            >
+              <span>📞</span>
+              <span className="hidden sm:inline">039 829 8889</span>
+              <span className="sm:hidden">Gọi</span>
+            </button>
+
+            {/* Messenger Button */}
+            <button
+              onClick={() => window.open('https://m.me/khanhtradevn', '_blank')}
+              className="flex items-center gap-1 bg-blue-700 hover:bg-blue-800 text-white px-3 py-1.5 rounded-full font-semibold transition-all shadow-md text-xs md:text-sm"
+              title="Chat Messenger"
+            >
+              <span>💬</span>
+              <span className="hidden sm:inline">Tin nhắn</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
