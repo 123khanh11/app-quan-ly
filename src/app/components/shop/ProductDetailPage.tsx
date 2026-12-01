@@ -218,7 +218,7 @@ export function ProductDetailPage({ productId, onBack, onNavigate }: ProductDeta
             {/* 3. All Available Promotions */}
             {promotions.length > 0 && (
               <div className="bg-green-50 border-l-4 border-green-500 p-4 rounded">
-                <h3 className="font-bold text-green-700 mb-2">⚡ Các Khuyến Mại Khả Dụng</h3>
+                <h3 className="font-bold text-green-700 mb-2">⚡ Các Ưu Đãi Khả Dụng</h3>
                 <ul className="space-y-2">
                   {promotions.map((promo) => (
                     <li key={promo.id} className="text-sm text-green-800">
@@ -468,13 +468,13 @@ export function ProductDetailPage({ productId, onBack, onNavigate }: ProductDeta
                 <span className="sm:hidden">Giỏ</span>
               </button>
 
-              {/* Buy Now Button */}
+              {/* Buy Now Button - with pulse animation */}
               <button
                 onClick={() => {
                   handleAddToCart()
                   setTimeout(() => onNavigate?.('checkout'), 500)
                 }}
-                className="bg-primary text-white font-bold py-3 rounded-lg hover:bg-orange-600 transition-colors flex items-center justify-center gap-2"
+                className="bg-gradient-to-r from-primary to-orange-500 text-white font-bold py-3 rounded-lg hover:from-orange-600 hover:to-orange-700 transition-all duration-300 flex items-center justify-center gap-2 animate-pulse hover:animate-none shadow-lg hover:shadow-xl"
               >
                 <span className="hidden sm:inline">🛍️ Mua Ngay</span>
                 <span className="sm:hidden">Mua</span>
@@ -483,9 +483,9 @@ export function ProductDetailPage({ productId, onBack, onNavigate }: ProductDeta
 
             {/* 7. Quick Checkout Summary - Mobile Only */}
             {selectedVariant && (
-              <div className="md:hidden bg-gradient-to-r from-orange-50 to-red-50 border-2 border-orange-300 rounded-lg p-4 space-y-3">
+              <div className="md:hidden bg-gradient-to-br from-orange-50 via-red-50 to-orange-50 border-2 border-orange-400 rounded-lg p-4 space-y-3 shadow-md">
                 <div className="text-center">
-                  <p className="text-xs text-muted-foreground mb-2">Thanh toán nhanh</p>
+                  <p className="text-xs text-muted-foreground mb-2 font-semibold">🎯 THANH TOÁN NHANH</p>
                   
                   {/* Price per item */}
                   <p className="text-2xl font-bold text-primary">
