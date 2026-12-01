@@ -309,6 +309,38 @@ export function ProductDetailPage({ productId, onBack, onNavigate }: ProductDeta
                 </div>
               </div>
 
+              {/* Contact Buttons - Below Image */}
+              <div className="flex gap-2 justify-center mt-4 md:col-span-1">
+                {/* Zalo Button */}
+                <button
+                  onClick={() => window.open('https://zalo.me/0398298889', '_blank')}
+                  className="flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-full font-semibold transition-all shadow-md hover:shadow-lg"
+                >
+                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm0 2c5.514 0 10 4.486 10 10s-4.486 10-10 10S2 17.514 2 12 6.486 2 12 2zm3.5 7c-.276 0-.5.224-.5.5v4.5c0 .276.224.5.5.5h2c.276 0 .5-.224.5-.5V9.5c0-.276-.224-.5-.5-.5h-2zm-5 0c-.276 0-.5.224-.5.5v4.5c0 .276.224.5.5.5h2c.276 0 .5-.224.5-.5V9.5c0-.276-.224-.5-.5-.5h-2zm-5 0c-.276 0-.5.224-.5.5v4.5c0 .276.224.5.5.5h2c.276 0 .5-.224.5-.5V9.5c0-.276-.224-.5-.5-.5h-2z"/>
+                  </svg>
+                  Zalo
+                </button>
+
+                {/* Phone Button */}
+                <button
+                  onClick={() => window.location.href = 'tel:0398298889'}
+                  className="flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-full font-semibold transition-all shadow-md hover:shadow-lg"
+                >
+                  <Phone size={18} />
+                  039 829 8889
+                </button>
+
+                {/* Messenger Button */}
+                <button
+                  onClick={() => window.open('https://m.me/khanhtradevn', '_blank')}
+                  className="flex items-center gap-2 bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded-full font-semibold transition-all shadow-md hover:shadow-lg"
+                >
+                  <MessageCircle size={18} />
+                  Tin nhắn
+                </button>
+              </div>
+
               {/* Right Column: Description, Desktop Price, Desktop Variants */}
               <div className="space-y-6">
                 {/* Description */}

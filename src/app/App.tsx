@@ -12,7 +12,6 @@ import { FloatingCartButton } from "@/app/components/shop/FloatingCartButton";
 import { LoginModal } from "@/app/components/auth/LoginModal";
 import { ShopHeader } from "@/app/components/layout/ShopHeader";
 import { ShopFooter } from "@/app/components/layout/ShopFooter";
-import { ContactSidebar } from "@/app/components/layout/ContactSidebar";
 import { supabase } from "@/services/supabase";
 
 // Product Detail Page Component
@@ -222,9 +221,6 @@ function AppContent() {
 
       {/* ── FLOATING CART BUTTON (Mobile Only) ── */}
       <FloatingCartButton />
-
-      {/* ── CONTACT SIDEBAR ── */}
-      <ContactSidebar />
     </>
   );
 }
