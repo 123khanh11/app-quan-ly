@@ -89,6 +89,7 @@ export function ProductDetailPage({ productId, onBack, onNavigate }: ProductDeta
           item_id: productData.product_id,
           item_name: productData.product_name,
           price: productData.product_price,
+          quantity: 1,
           item_category: productData.category_name,
         }
         
@@ -106,6 +107,17 @@ export function ProductDetailPage({ productId, onBack, onNavigate }: ProductDeta
     }
     loadProductData()
   }, [productId])
+
+  // Auto-rotate images every 3 seconds if multiple images available
+  useEffect(() => {
+    if (!displayImages || displayImages.length <= 1) return
+
+    const interval = setInterval(() => {
+      setSelectedImageIndex(prev => (prev === displayImages.length - 1 ? 0 : prev + 1))
+    }, 3000)
+
+    return () => clearInterval(interval)
+  }, [displayImages])
 
   // Update promotion and final price when quantity or variant changes
   useEffect(() => {
@@ -464,8 +476,7 @@ export function ProductDetailPage({ productId, onBack, onNavigate }: ProductDeta
                 className="bg-muted text-foreground font-bold py-3 rounded-lg hover:bg-muted/80 transition-colors flex items-center justify-center gap-2"
               >
                 <ShoppingCart size={20} />
-                <span className="hidden sm:inline">Thêm Vào Giỏ</span>
-                <span className="sm:hidden">Giỏ</span>
+                <span>Thêm Vào Giỏ</span>
               </button>
 
               {/* Buy Now Button - with pulse animation */}
@@ -476,8 +487,7 @@ export function ProductDetailPage({ productId, onBack, onNavigate }: ProductDeta
                 }}
                 className="bg-gradient-to-r from-primary to-orange-500 text-white font-bold py-3 rounded-lg hover:from-orange-600 hover:to-orange-700 transition-all duration-300 flex items-center justify-center gap-2 animate-pulse hover:animate-none shadow-lg hover:shadow-xl"
               >
-                <span className="hidden sm:inline">🛍️ Mua Ngay</span>
-                <span className="sm:hidden">Mua</span>
+                <span>🛍️ Mua Ngay</span>
               </button>
             </div>
 
