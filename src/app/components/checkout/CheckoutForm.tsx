@@ -137,6 +137,8 @@ export function CheckoutForm({ onClose, onShippingFeeChange, onLoadingChange, ap
 
   // Load districts
   useEffect(() => {
+    let isMounted = true  // ✅ Cleanup flag
+    
     const loadDistricts = async () => {
       if (!formData.province) {
         setDistricts([])
@@ -148,6 +150,13 @@ export function CheckoutForm({ onClose, onShippingFeeChange, onLoadingChange, ap
         const response = await fetch(`/api/ghn-districts?province_id=${formData.province}`)
         if (!response.ok) throw new Error('Failed to load districts')
         const result = await response.json() as any
+        
+        // ✅ Only update state if still mounted
+        if (!isMounted) {
+          console.log('⚠️ Component unmounted, ignoring response')
+          return
+        }
+        
         console.log('✅ Districts loaded:', result.data?.length)
         if (result.success && Array.isArray(result.data)) {
           setDistricts(result.data.map((d: any) => ({
@@ -156,17 +165,29 @@ export function CheckoutForm({ onClose, onShippingFeeChange, onLoadingChange, ap
           })))
         }
       } catch (err) {
-        console.error('❌ Error loading districts:', err)
-        setError(err instanceof Error ? err.message : 'Failed to load districts')
+        if (isMounted) {  // ✅ Only set error if still mounted
+          console.error('❌ Error loading districts:', err)
+          setError(err instanceof Error ? err.message : 'Failed to load districts')
+        }
       } finally {
-        setLoadingDistricts(false)
+        if (isMounted) {  // ✅ Only set loading if still mounted
+          setLoadingDistricts(false)
+        }
       }
     }
     loadDistricts()
+    
+    // ✅ Cleanup function
+    return () => {
+      isMounted = false
+      console.log('🧹 Districts effect cleanup')
+    }
   }, [formData.province])
 
   // Load wards
   useEffect(() => {
+    let isMounted = true  // ✅ Cleanup flag
+    
     const loadWards = async () => {
       if (!formData.districtId) {
         setWards([])
@@ -177,6 +198,10 @@ export function CheckoutForm({ onClose, onShippingFeeChange, onLoadingChange, ap
         const response = await fetch(`/api/ghn-wards?district_id=${formData.districtId}`)
         if (!response.ok) throw new Error('Failed to load wards')
         const result = await response.json() as any
+        
+        // ✅ Only update state if still mounted
+        if (!isMounted) return
+        
         if (result.success && Array.isArray(result.data)) {
           setWards(result.data.map((w: any) => ({
             ward_code: w.WardCode || w.ward_code,
@@ -184,12 +209,21 @@ export function CheckoutForm({ onClose, onShippingFeeChange, onLoadingChange, ap
           })))
         }
       } catch (err) {
-        console.warn('Failed to load wards:', err)
+        if (isMounted) {
+          console.warn('Failed to load wards:', err)
+        }
       } finally {
-        setLoadingWards(false)
+        if (isMounted) {
+          setLoadingWards(false)
+        }
       }
     }
     loadWards()
+    
+    // ✅ Cleanup function
+    return () => {
+      isMounted = false
+    }
   }, [formData.districtId])
 
   // Calculate shipping fee with debounce (wait 500ms after user stops changing address)
