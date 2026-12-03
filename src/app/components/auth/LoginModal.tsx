@@ -36,22 +36,7 @@ export function LoginModal({ isOpen, onClose, user, onLogout }: LoginModalProps)
       }
     }
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        console.log('Auth event:', event, session?.user?.email)
-        if (event === 'SIGNED_IN' && session) {
-          onClose()
-        }
-      }
-    )
-
     handleAuthChange()
-
-    return () => {
-      if (subscription) {
-        subscription.unsubscribe()
-      }
-    }
   }, [onClose, user])
 
   if (!isOpen) {

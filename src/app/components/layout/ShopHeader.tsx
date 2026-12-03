@@ -48,22 +48,6 @@ export function ShopHeader({ onNavigate, onSelectCategory }: { onNavigate?: (pag
     }
 
     checkAuth()
-
-    // Listen to auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (session?.user) {
-        setUser(session.user)
-      } else {
-        setUser(null)
-        setUserProfile(null)
-      }
-    })
-
-    return () => {
-      if (subscription) {
-        subscription.unsubscribe()
-      }
-    }
   }, [])
 
   // Load shop info
