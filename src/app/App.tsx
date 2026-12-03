@@ -159,6 +159,7 @@ function AppContent() {
     setSelectedCategoryId(categoryId);
     setSelectedCategoryName(categoryName);
     setCurrentPage("shop");
+    navigate('/');
   };
 
   const handleClearCategory = () => {
