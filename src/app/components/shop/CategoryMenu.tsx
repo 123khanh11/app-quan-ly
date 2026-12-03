@@ -19,10 +19,19 @@ export function CategoryMenu({ onSelectCategory }: CategoryMenuProps) {
   const [parentCategories, setParentCategories] = useState<Category[]>([])
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [isMounted, setIsMounted] = useState(true)
 
   useEffect(() => {
-    loadCategories()
+    return () => {
+      // Mark as unmounted to prevent state updates on unmount
+      setIsMounted(false)
+    }
   }, [])
+
+  useEffect(() => {
+    if (!isMounted) return
+    loadCategories()
+  }, [isMounted])
 
   const loadCategories = async () => {
     try {
@@ -52,8 +61,12 @@ export function CategoryMenu({ onSelectCategory }: CategoryMenuProps) {
   }
 
   const handleSelect = (child: Category) => {
-    onSelectCategory(child.id, child.name)
+    // Close dropdown before navigating
     setExpandedId(null)
+    // Small delay để ensure dropdown đóng trước khi navigate
+    setTimeout(() => {
+      onSelectCategory(child.id, child.name)
+    }, 50)
   }
 
   if (loading) {
