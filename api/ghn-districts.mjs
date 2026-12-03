@@ -37,6 +37,8 @@ function getSupabaseClient() {
 
 async function handler(req, res) {
   console.log("📥 Request received at:", new Date().toISOString())
+  console.log("🔗 URL:", req.url)
+  console.log("🔍 Query params:", req.query)
   
   res.setHeader('Access-Control-Allow-Origin', '*')
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS')
@@ -71,7 +73,7 @@ async function handler(req, res) {
       .order('district_name', { ascending: true })
 
     if (error) {
-      console.error('❌ Supabase error:', error.message)
+      console.error('❌ Supabase error:', error)
       throw error
     }
 
@@ -82,8 +84,7 @@ async function handler(req, res) {
       data: data || [],
     })
   } catch (error) {
-    console.error('❌ API Error:', error.message)
-    console.error('❌ Error type:', error.constructor.name)
+    console.error('❌ API Error:', error)
     return res.status(500).json({
       success: false,
       error: error.message || 'Database error',
