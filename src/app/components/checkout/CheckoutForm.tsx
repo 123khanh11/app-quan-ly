@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { useState, useEffect, useRef, useMemo, memo, useCallback } from 'react'
 import { useCart } from '@/app/context/CartContext'
 import { supabase } from '@/services/supabase'
 import { promotionService } from '@/services/promotionService'
@@ -33,7 +33,7 @@ interface CheckoutFormProps {
   appliedPromotion?: any
 }
 
-export function CheckoutForm({ onClose, onShippingFeeChange, onLoadingChange, appliedPromotion }: CheckoutFormProps) {
+function CheckoutFormContent({ onClose, onShippingFeeChange, onLoadingChange, appliedPromotion }: CheckoutFormProps) {
   const { cartItems, clearCart } = useCart()
   const { loading: shippingLoading, data: shippingData, error: shippingError, warning: shippingWarning, calculateFee } = useShippingFee()
   
@@ -760,3 +760,6 @@ export function CheckoutForm({ onClose, onShippingFeeChange, onLoadingChange, ap
     </>
   )
 }
+
+// Memoize to prevent unnecessary re-renders from parent
+export const CheckoutForm = memo(CheckoutFormContent)

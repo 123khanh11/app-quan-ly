@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCart } from '@/app/context/CartContext'
 import { CheckoutForm } from '@/app/components/checkout/CheckoutForm'
@@ -7,15 +7,35 @@ export function CheckoutPage() {
   const { cartItems, isLoading } = useCart()
   const navigate = useNavigate()
 
-  // Log mount/unmount once
+  // Log mount/unmount once - use useRef to capture current values without dependency issues
+  const hasLoggedMount = useRef(false)
   useEffect(() => {
-    console.log('✅ CheckoutPage mounted, cartItems:', cartItems.length, 'isLoading:', isLoading)
-    return () => console.log('❌ CheckoutPage unmounted')
-  }, [])
+    if (!hasLoggedMount.current) {
+      console.log('✅ CheckoutPage mounted, cartItems:', cartItems.length, 'isLoading:', isLoading)
+      hasLoggedMount.current = true
+    }
+    return () => {
+      console.log('❌ CheckoutPage unmounted')
+      hasLoggedMount.current = false
+    }
+  }, []) // Empty array - this effect runs only once on mount
 
-  // Don't redirect - just render the form
-  // If cart is empty, show message instead
-  if (!isLoading && cartItems.length === 0) {
+  // Show loading state while cart is loading
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background w-full">
+        <div className="w-full md:max-w-4xl md:mx-auto px-4 py-8">
+          <h1 className="text-3xl font-bold mb-6">💳 Thanh Toán</h1>
+          <div className="text-center py-8">
+            <p className="text-muted-foreground">⏳ Đang tải giỏ hàng...</p>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // Show empty cart message if cart is empty
+  if (cartItems.length === 0) {
     return (
       <div className="min-h-screen bg-background w-full">
         <div className="w-full md:max-w-4xl md:mx-auto px-4 py-8">
@@ -44,7 +64,7 @@ export function CheckoutPage() {
     )
   }
 
-  // Otherwise show checkout form
+  // Render checkout form with cart items
   return (
     <div className="min-h-screen bg-background w-full">
       <div className="w-full md:max-w-4xl md:mx-auto px-4 py-8">
@@ -59,17 +79,11 @@ export function CheckoutPage() {
         </div>
 
         <div className="bg-white p-6 rounded-lg border border-gray-200">
-          {isLoading ? (
-            <div className="text-center py-8">
-              <p className="text-muted-foreground">⏳ Đang tải giỏ hàng...</p>
-            </div>
-          ) : (
-            <CheckoutForm
-              onClose={() => navigate('/')}
-              onShippingFeeChange={() => {}}
-              onLoadingChange={() => {}}
-            />
-          )}
+          <CheckoutForm
+            onClose={() => navigate('/')}
+            onShippingFeeChange={() => {}}
+            onLoadingChange={() => {}}
+          />
         </div>
       </div>
     </div>
