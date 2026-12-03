@@ -339,26 +339,11 @@ export function CartPage() {
               </div>
 
               <button
-                onClick={() => setIsCheckingOut(true)}
-                disabled={isCheckingOut}
-                className="w-full mt-4 bg-primary text-white font-bold py-3 md:py-3.5 rounded-lg hover:bg-orange-600 transition-all active:scale-95 disabled:opacity-50 text-base shadow-md"
+                onClick={() => navigate('/checkout')}
+                className="w-full mt-4 bg-primary text-white font-bold py-3 md:py-3.5 rounded-lg hover:bg-orange-600 transition-all active:scale-95 text-base shadow-md"
               >
-                {isCheckingOut ? '⏳ Đang Xử Lý...' : '✅ Thanh Toán Ngay'}
+                ✅ Thanh Toán Ngay
               </button>
-
-              {isCheckingOut && (
-                <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
-                  <CheckoutForm 
-                    onClose={() => setIsCheckingOut(false)} 
-                    onShippingFeeChange={(fee) => {
-                      const finalFee = appliedPromotion?.promotion_type === 'free_shipping' ? 0 : fee
-                      setShippingFee(finalFee)
-                    }}
-                    onLoadingChange={setLoadingShipping}
-                    appliedPromotion={appliedPromotion}
-                  />
-                </div>
-              )}
             </div>
         </div>
       </div>
