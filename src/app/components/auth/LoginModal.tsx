@@ -36,7 +36,7 @@ export function LoginModal({ isOpen, onClose, user, onLogout }: LoginModalProps)
       }
     }
 
-    const { data: subscription } = supabase.auth.onAuthStateChange(
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         console.log('Auth event:', event, session?.user?.email)
         if (event === 'SIGNED_IN' && session) {
@@ -48,7 +48,9 @@ export function LoginModal({ isOpen, onClose, user, onLogout }: LoginModalProps)
     handleAuthChange()
 
     return () => {
-      subscription?.subscription.unsubscribe()
+      if (subscription) {
+        subscription.unsubscribe()
+      }
     }
   }, [onClose, user])
 
@@ -187,16 +189,18 @@ export function LoginModal({ isOpen, onClose, user, onLogout }: LoginModalProps)
                   
                   const cartBackup = localStorage.getItem('shopping_cart')
                   const favoritesBackup = localStorage.getItem('favorites')
+                  const ga4CacheBackup = sessionStorage.getItem('ga4_purchased_orders')
                   
                   const { error } = await supabase.auth.signOut()
                   if (error) console.error('❌ Error:', error)
                   
                   localStorage.removeItem('supabase.auth.token')
                   localStorage.removeItem('sb-token')
-                  sessionStorage.clear()
                   
+                  // Restore cart, favorites, and GA4 cache
                   if (cartBackup) localStorage.setItem('shopping_cart', cartBackup)
                   if (favoritesBackup) localStorage.setItem('favorites', favoritesBackup)
+                  if (ga4CacheBackup) sessionStorage.setItem('ga4_purchased_orders', ga4CacheBackup)
                   
                   onLogout?.()
                   onClose()
@@ -238,7 +242,6 @@ export function LoginModal({ isOpen, onClose, user, onLogout }: LoginModalProps)
                   
                   localStorage.removeItem('supabase.auth.token')
                   localStorage.removeItem('sb-token')
-                  sessionStorage.clear()
                   
                   // Save current email to list
                   if (user?.email) {
