@@ -309,7 +309,7 @@ export function CartPage() {
               </button>
 
               {isCheckingOut && (
-                <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200 max-h-96 overflow-y-auto">
+                <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
                   <CheckoutForm 
                     onClose={() => setIsCheckingOut(false)} 
                     onShippingFeeChange={(fee) => {
@@ -363,7 +363,7 @@ export function CartPage() {
               </button>
 
               {isCheckingOut && (
-                <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200 max-h-96 overflow-y-auto">
+                <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
                   <CheckoutForm 
                     onClose={() => setIsCheckingOut(false)} 
                     onShippingFeeChange={(fee) => {
