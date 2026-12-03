@@ -4,7 +4,7 @@ import { useCart } from '@/app/context/CartContext'
 import { CheckoutForm } from '@/app/components/checkout/CheckoutForm'
 
 export function CheckoutPage() {
-  const { cartItems } = useCart()
+  const { cartItems, isLoading } = useCart()
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -13,12 +13,14 @@ export function CheckoutPage() {
   }, [cartItems])
 
   useEffect(() => {
+    // Guard: do not redirect while cart is still loading from DB/localStorage
+    if (isLoading) return
     // If no items in cart, redirect back
     if (cartItems.length === 0) {
       console.warn('⚠️ No cart items, redirecting to /cart')
       navigate('/cart')
     }
-  }, [cartItems, navigate])
+  }, [cartItems, navigate, isLoading])
 
   return (
     <div className="min-h-screen bg-background w-full">
