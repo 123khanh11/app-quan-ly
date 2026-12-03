@@ -29,7 +29,7 @@ export default function LoginPage() {
     checkAuth()
 
     // Subscribe to auth changes
-    const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (session) {
         setUser(session.user)
         if (event === 'SIGNED_IN') {
@@ -43,7 +43,9 @@ export default function LoginPage() {
     })
 
     return () => {
-      subscription?.subscription.unsubscribe()
+      if (subscription) {
+        subscription.unsubscribe()
+      }
     }
   }, [])
 

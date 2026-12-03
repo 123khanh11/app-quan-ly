@@ -61,24 +61,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
 
     checkAuthAndLoadCart()
-
-    // Listen to auth changes
-    const { data: subscription } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        if (session?.user) {
-          setCurrentUserId(session.user.id)
-          loadCartFromDatabase(session.user.id)
-        } else {
-          setCurrentUserId(null)
-          // Clear cart when logging out
-          setCartItems([])
-        }
-      }
-    )
-
-    return () => {
-      subscription?.subscription.unsubscribe()
-    }
   }, [])
 
   // Load cart from localStorage
