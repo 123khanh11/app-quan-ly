@@ -8,8 +8,14 @@ export function CheckoutPage() {
   const navigate = useNavigate()
 
   useEffect(() => {
+    console.log('✅ CheckoutPage mounted, cartItems:', cartItems.length)
+    return () => console.log('❌ CheckoutPage unmounted')
+  }, [cartItems])
+
+  useEffect(() => {
     // If no items in cart, redirect back
     if (cartItems.length === 0) {
+      console.warn('⚠️ No cart items, redirecting to /cart')
       navigate('/cart')
     }
   }, [cartItems, navigate])
@@ -27,11 +33,13 @@ export function CheckoutPage() {
           <h1 className="text-3xl font-bold">💳 Thanh Toán</h1>
         </div>
 
-        <CheckoutForm
-          onClose={() => navigate('/')}
-          onShippingFeeChange={() => {}}
-          onLoadingChange={() => {}}
-        />
+        <div className="bg-white p-6 rounded-lg border border-gray-200">
+          <CheckoutForm
+            onClose={() => navigate('/')}
+            onShippingFeeChange={() => {}}
+            onLoadingChange={() => {}}
+          />
+        </div>
       </div>
     </div>
   )

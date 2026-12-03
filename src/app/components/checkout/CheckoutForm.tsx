@@ -7,7 +7,7 @@ import { promotionService } from '@/services/promotionService'
 import { ga4Analytics, GA4Product } from '@/services/ga4Analytics'
 import { useShippingFee, formatShippingFee, getShippingFeeBreakdown } from '@/hooks/useShippingFee'
 import { PaymentModal } from './PaymentModal'
-import { Loader } from 'lucide-react'
+import { Loader, AlertCircle } from 'lucide-react'
 
 const DEFAULT_SHIPPING_FEE = 50000
 
@@ -41,6 +41,7 @@ export function CheckoutForm({ onClose, onShippingFeeChange, onLoadingChange, ap
   
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [renderError, setRenderError] = useState<string | null>(null)
   const [provinces, setProvinces] = useState<Province[]>([])
   const [districts, setDistricts] = useState<District[]>([])
   const [wards, setWards] = useState<Ward[]>([])
@@ -143,9 +144,11 @@ export function CheckoutForm({ onClose, onShippingFeeChange, onLoadingChange, ap
       }
       setLoadingDistricts(true)
       try {
+        console.log('📍 Loading districts for province:', formData.province)
         const response = await fetch(`/api/ghn-districts?province_id=${formData.province}`)
         if (!response.ok) throw new Error('Failed to load districts')
         const result = await response.json() as any
+        console.log('✅ Districts loaded:', result.data?.length)
         if (result.success && Array.isArray(result.data)) {
           setDistricts(result.data.map((d: any) => ({
             district_id: d.DistrictID || d.district_id,
@@ -153,7 +156,8 @@ export function CheckoutForm({ onClose, onShippingFeeChange, onLoadingChange, ap
           })))
         }
       } catch (err) {
-        console.warn('Failed to load districts:', err)
+        console.error('❌ Error loading districts:', err)
+        setError(err instanceof Error ? err.message : 'Failed to load districts')
       } finally {
         setLoadingDistricts(false)
       }
