@@ -615,133 +615,140 @@ export function CheckoutForm({ onClose, onShippingFeeChange, onLoadingChange, ap
 
   return (
     <>
-      <form onSubmit={handleSubmit} className="space-y-4 border-t border-border pt-4">
-        <div className="bg-muted p-3 rounded-md">
-          <div className="flex items-center justify-between mb-3">
-            <p className="font-semibold">Sản Phẩm ({selectedItems.size}/{cartItems.length})</p>
-            <button type="button" onClick={handleSelectAll} className="text-sm text-primary hover:underline">
-              {selectedItems.size === cartItems.length ? 'Bỏ chọn' : 'Chọn tất cả'}
+      {!cartItems || cartItems.length === 0 ? (
+        <div className="p-4 text-center bg-yellow-50 border border-yellow-200 rounded-md">
+          <p className="text-yellow-700 font-semibold">🛒 Giỏ hàng trống</p>
+          <p className="text-sm text-yellow-600 mt-1">Vui lòng thêm sản phẩm vào giỏ hàng trước khi thanh toán</p>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-4 border-t border-border pt-4">
+          <div className="bg-muted p-3 rounded-md">
+            <div className="flex items-center justify-between mb-3">
+              <p className="font-semibold">Sản Phẩm ({selectedItems.size}/{cartItems.length})</p>
+              <button type="button" onClick={handleSelectAll} className="text-sm text-primary hover:underline">
+                {selectedItems.size === cartItems.length ? 'Bỏ chọn' : 'Chọn tất cả'}
+              </button>
+            </div>
+            <div className="space-y-2 max-h-48 overflow-y-auto">
+              {cartItems.map((item) => {
+                const itemKey = `${item.product_id}-${item.color}-${item.size}`
+                return (
+                  <div key={itemKey} className={`flex items-center gap-3 p-2 rounded-lg border-2 ${selectedItems.has(itemKey) ? 'border-primary bg-primary/5' : 'border-border'}`}>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold text-sm truncate">{item.name}</p>
+                      <p className="text-xs text-muted-foreground">{item.color}{item.size && ` x ${item.size}`}</p>
+                    </div>
+                    <div className="text-right flex-shrink-0">
+                      <p className="font-bold text-primary text-sm">{((item.price || 0) * item.quantity).toLocaleString()} VND</p>
+                      <p className="text-xs">x{item.quantity}</p>
+                    </div>
+                    <input type="checkbox" checked={selectedItems.has(itemKey)} onChange={() => handleToggleItem(itemKey)} className="w-5 h-5 cursor-pointer" />
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+
+          <div>
+            <p className="text-sm font-semibold mb-2">Thông Tin Khách Hàng</p>
+            <input type="text" placeholder="Họ và tên (bắt buộc)" value={formData.customerName} onChange={(e) => setFormData({ ...formData, customerName: e.target.value })} className="w-full px-3 py-2 border border-border rounded-md text-sm mb-2" required />
+            <input type="email" placeholder="Email (tùy chọn)" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className="w-full px-3 py-2 border border-border rounded-md text-sm mb-2" />
+            <input type="tel" placeholder="Số điện thoại (bắt buộc)" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} className="w-full px-3 py-2 border border-border rounded-md text-sm" required />
+          </div>
+
+          <div>
+            <p className="text-sm font-semibold mb-2">Địa Chỉ Giao Hàng</p>
+            <select value={formData.province} onChange={(e) => setFormData({ ...formData, province: e.target.value, district: '', districtId: 0, ward: '', wardCode: '' })} className="w-full px-3 py-2 border border-border rounded-md text-sm mb-2" required>
+              <option value="">Chọn Tỉnh/Thành Phố</option>
+              {provinces && provinces.map((p) => <option key={p.province_id} value={p.province_id}>{p.province_name}</option>)}
+            </select>
+
+            <select value={formData.districtId} onChange={(e) => { const id = parseInt(e.target.value); const d = districts.find((x) => x.district_id === id); setFormData({ ...formData, districtId: id, district: d?.district_name || '', ward: '', wardCode: '' }); }} disabled={loadingDistricts || !districts || districts.length === 0} className="w-full px-3 py-2 border border-border rounded-md text-sm mb-2" required>
+              <option value="">
+                {loadingDistricts ? '⏳ Đang tải Huyện...' : 'Chọn Quận/Huyện'}
+              </option>
+              {districts && districts.map((d) => <option key={d.district_id} value={d.district_id}>{d.district_name}</option>)}
+            </select>
+
+            <select value={formData.wardCode} onChange={(e) => { const w = wards.find((x) => x.ward_code === e.target.value); setFormData({ ...formData, wardCode: e.target.value, ward: w?.ward_name || '' }); }} disabled={loadingWards || !wards || wards.length === 0} className="w-full px-3 py-2 border border-border rounded-md text-sm mb-2" required>
+              <option value="">
+                {loadingWards ? '⏳ Đang tải Phường/Xã...' : 'Chọn Phường/Xã'}
+              </option>
+              {wards && wards.map((w) => <option key={w.ward_code} value={w.ward_code}>{w.ward_name}</option>)}
+            </select>
+
+            <textarea placeholder="Địa chỉ chi tiết" value={formData.detailedAddress} onChange={(e) => setFormData({ ...formData, detailedAddress: e.target.value })} className="w-full px-3 py-2 border border-border rounded-md text-sm resize-none" rows={2} required />
+          </div>
+
+          <textarea placeholder="Ghi chú (tùy chọn)" value={formData.note} onChange={(e) => setFormData({ ...formData, note: e.target.value })} className="w-full px-3 py-2 border border-border rounded-md text-sm resize-none" rows={2} />
+
+          {/* Chi tiết phí vận chuyển */}
+          {shippingBreakdown && shippingBreakdown.length > 0 && (
+            <div className="bg-blue-50 border border-blue-200 p-3 rounded-md space-y-1">
+              <p className="text-xs font-semibold text-blue-900">Chi tiết phí vận chuyển:</p>
+              {shippingBreakdown.map((item) => (
+                <div key={item.label} className="flex justify-between text-xs text-blue-700">
+                  <span>{item.label}</span>
+                  <span className="font-semibold">{formatShippingFee(item.amount)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {shippingWarning && (
+            <div className="bg-yellow-50 border border-yellow-200 p-2 rounded-md text-xs text-yellow-700">
+              ⚠️ {shippingWarning}
+            </div>
+          )}
+
+          {shippingError && (
+            <div className="bg-red-50 border border-red-200 p-2 rounded-md text-xs text-red-700">
+              ❌ {shippingError}
+            </div>
+          )}
+
+          {/* Tóm tắt đơn hàng */}
+          <div className="bg-muted p-3 rounded-md space-y-2">
+            <div className="flex justify-between text-sm">
+              <span>Tạm Tính:</span>
+              <span className="font-semibold">{(selectedTotal || 0).toLocaleString('vi-VN')}đ</span>
+            </div>
+
+            {/* Only show shipping if user selected address */}
+            {formData.districtId && formData.wardCode && (
+              <div className="flex justify-between text-sm border-t border-border pt-2">
+                <span>Vận Chuyển:</span>
+                <span className="font-semibold">
+                  {shippingLoading ? '⏳ Đang tính...' : (isFreeShipping ? 'Miễn phí 📦' : `${shippingFee.toLocaleString('vi-VN')}đ`)}
+                </span>
+              </div>
+            )}
+
+            {/* Info when no address selected */}
+            {(!formData.districtId || !formData.wardCode) && (
+              <div className="bg-blue-50 border border-blue-200 rounded p-2 text-xs text-blue-700 mt-2">
+                💡 Chọn địa chỉ gửi hàng để tính phí vận chuyển
+              </div>
+            )}
+
+            <div className="flex justify-between text-base font-bold border-t border-border pt-2">
+              <span>Tổng Cộng:</span>
+              <span className="text-primary">{totalWithShipping.toLocaleString('vi-VN')}đ</span>
+            </div>
+          </div>
+
+          <div className="flex gap-2">
+            <button type="submit" disabled={loading || shippingLoading || selectedItems.size === 0} className="flex-1 bg-primary text-white font-bold py-2 rounded-md hover:bg-orange-600 disabled:opacity-50">
+              {loading ? 'Đang xử lý...' : `Thanh Toán (${selectedItems.size})`}
+            </button>
+            <button type="button" onClick={onClose} className="flex-1 border border-border font-semibold py-2 rounded-md hover:bg-muted">
+              Hủy
             </button>
           </div>
-          <div className="space-y-2 max-h-48 overflow-y-auto">
-            {cartItems.map((item) => {
-              const itemKey = `${item.product_id}-${item.color}-${item.size}`
-              return (
-                <div key={itemKey} className={`flex items-center gap-3 p-2 rounded-lg border-2 ${selectedItems.has(itemKey) ? 'border-primary bg-primary/5' : 'border-border'}`}>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-sm truncate">{item.name}</p>
-                    <p className="text-xs text-muted-foreground">{item.color}{item.size && ` x ${item.size}`}</p>
-                  </div>
-                  <div className="text-right flex-shrink-0">
-                    <p className="font-bold text-primary text-sm">{((item.price || 0) * item.quantity).toLocaleString()} VND</p>
-                    <p className="text-xs">x{item.quantity}</p>
-                  </div>
-                  <input type="checkbox" checked={selectedItems.has(itemKey)} onChange={() => handleToggleItem(itemKey)} className="w-5 h-5 cursor-pointer" />
-                </div>
-              )
-            })}
-          </div>
-        </div>
 
-        <div>
-          <p className="text-sm font-semibold mb-2">Thông Tin Khách Hàng</p>
-          <input type="text" placeholder="Họ và tên (bắt buộc)" value={formData.customerName} onChange={(e) => setFormData({ ...formData, customerName: e.target.value })} className="w-full px-3 py-2 border border-border rounded-md text-sm mb-2" required />
-          <input type="email" placeholder="Email (tùy chọn)" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className="w-full px-3 py-2 border border-border rounded-md text-sm mb-2" />
-          <input type="tel" placeholder="Số điện thoại (bắt buộc)" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} className="w-full px-3 py-2 border border-border rounded-md text-sm" required />
-        </div>
-
-        <div>
-          <p className="text-sm font-semibold mb-2">Địa Chỉ Giao Hàng</p>
-          <select value={formData.province} onChange={(e) => setFormData({ ...formData, province: e.target.value, district: '', districtId: 0, ward: '', wardCode: '' })} className="w-full px-3 py-2 border border-border rounded-md text-sm mb-2" required>
-            <option value="">Chọn Tỉnh/Thành Phố</option>
-            {provinces.map((p) => <option key={p.province_id} value={p.province_id}>{p.province_name}</option>)}
-          </select>
-
-          <select value={formData.districtId} onChange={(e) => { const id = parseInt(e.target.value); const d = districts.find((x) => x.district_id === id); setFormData({ ...formData, districtId: id, district: d?.district_name || '', ward: '', wardCode: '' }); }} disabled={loadingDistricts} className="w-full px-3 py-2 border border-border rounded-md text-sm mb-2" required>
-            <option value="">
-              {loadingDistricts ? '⏳ Đang tải Huyện...' : 'Chọn Quận/Huyện'}
-            </option>
-            {districts.map((d) => <option key={d.district_id} value={d.district_id}>{d.district_name}</option>)}
-          </select>
-
-          <select value={formData.wardCode} onChange={(e) => { const w = wards.find((x) => x.ward_code === e.target.value); setFormData({ ...formData, wardCode: e.target.value, ward: w?.ward_name || '' }); }} disabled={loadingWards} className="w-full px-3 py-2 border border-border rounded-md text-sm mb-2" required>
-            <option value="">
-              {loadingWards ? '⏳ Đang tải Phường/Xã...' : 'Chọn Phường/Xã'}
-            </option>
-            {wards.map((w) => <option key={w.ward_code} value={w.ward_code}>{w.ward_name}</option>)}
-          </select>
-
-          <textarea placeholder="Địa chỉ chi tiết" value={formData.detailedAddress} onChange={(e) => setFormData({ ...formData, detailedAddress: e.target.value })} className="w-full px-3 py-2 border border-border rounded-md text-sm resize-none" rows={2} required />
-        </div>
-
-        <textarea placeholder="Ghi chú (tùy chọn)" value={formData.note} onChange={(e) => setFormData({ ...formData, note: e.target.value })} className="w-full px-3 py-2 border border-border rounded-md text-sm resize-none" rows={2} />
-
-        {/* Chi tiết phí vận chuyển */}
-        {shippingBreakdown.length > 0 && (
-          <div className="bg-blue-50 border border-blue-200 p-3 rounded-md space-y-1">
-            <p className="text-xs font-semibold text-blue-900">Chi tiết phí vận chuyển:</p>
-            {shippingBreakdown.map((item) => (
-              <div key={item.label} className="flex justify-between text-xs text-blue-700">
-                <span>{item.label}</span>
-                <span className="font-semibold">{formatShippingFee(item.amount)}</span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {shippingWarning && (
-          <div className="bg-yellow-50 border border-yellow-200 p-2 rounded-md text-xs text-yellow-700">
-            ⚠️ {shippingWarning}
-          </div>
-        )}
-
-        {shippingError && (
-          <div className="bg-red-50 border border-red-200 p-2 rounded-md text-xs text-red-700">
-            ❌ {shippingError}
-          </div>
-        )}
-
-        {/* Tóm tắt đơn hàng */}
-        <div className="bg-muted p-3 rounded-md space-y-2">
-          <div className="flex justify-between text-sm">
-            <span>Tạm Tính:</span>
-            <span className="font-semibold">{(selectedTotal || 0).toLocaleString('vi-VN')}đ</span>
-          </div>
-
-          {/* Only show shipping if user selected address */}
-          {formData.districtId && formData.wardCode && (
-            <div className="flex justify-between text-sm border-t border-border pt-2">
-              <span>Vận Chuyển:</span>
-              <span className="font-semibold">
-                {shippingLoading ? '⏳ Đang tính...' : (isFreeShipping ? 'Miễn phí 📦' : `${shippingFee.toLocaleString('vi-VN')}đ`)}
-              </span>
-            </div>
-          )}
-
-          {/* Info when no address selected */}
-          {(!formData.districtId || !formData.wardCode) && (
-            <div className="bg-blue-50 border border-blue-200 rounded p-2 text-xs text-blue-700 mt-2">
-              💡 Chọn địa chỉ gửi hàng để tính phí vận chuyển
-            </div>
-          )}
-
-          <div className="flex justify-between text-base font-bold border-t border-border pt-2">
-            <span>Tổng Cộng:</span>
-            <span className="text-primary">{totalWithShipping.toLocaleString('vi-VN')}đ</span>
-          </div>
-        </div>
-
-        <div className="flex gap-2">
-          <button type="submit" disabled={loading || shippingLoading} className="flex-1 bg-primary text-white font-bold py-2 rounded-md hover:bg-orange-600 disabled:opacity-50">
-            {loading ? 'Đang xử lý...' : `Thanh Toán (${selectedItems.size})`}
-          </button>
-          <button type="button" onClick={onClose} className="flex-1 border border-border font-semibold py-2 rounded-md hover:bg-muted">
-            Hủy
-          </button>
-        </div>
-
-        {error && <div className="p-3 bg-red-50 border border-red-200 rounded-md text-red-700 text-sm">{error}</div>}
-      </form>
+          {error && <div className="p-3 bg-red-50 border border-red-200 rounded-md text-red-700 text-sm">{error}</div>}
+        </form>
+      )}
 
       {showPaymentModal && (
         <PaymentModal 
