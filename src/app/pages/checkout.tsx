@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCart } from '@/app/context/CartContext'
 import { CheckoutForm } from '@/app/components/checkout/CheckoutForm'
@@ -6,31 +6,37 @@ import { CheckoutForm } from '@/app/components/checkout/CheckoutForm'
 export function CheckoutPage() {
   const { cartItems, isLoading } = useCart()
   const navigate = useNavigate()
+  const hasRedirectedRef = useRef(false)
 
   // Log mount/unmount once
   useEffect(() => {
-    console.log('✅ CheckoutPage mounted, cartItems:', cartItems.length)
+    console.log('✅ CheckoutPage mounted, cartItems:', cartItems.length, 'isLoading:', isLoading)
     return () => console.log('❌ CheckoutPage unmounted')
   }, [])
 
-  // Handle redirect when cart is empty - ONLY after loading complete AND cart confirmed empty
+  // Only check redirect once when loading completes
   useEffect(() => {
-    // Guard 1: Never redirect while loading
+    // If still loading, don't check
     if (isLoading) {
-      console.log('⏳ Cart still loading, waiting...')
+      console.log('⏳ Still loading cart...')
       return
     }
-    
-    // Guard 2: If we have items, DON'T redirect
-    if (cartItems.length > 0) {
-      console.log('✅ Cart has items, stay on checkout')
+
+    // If already redirected, don't redirect again
+    if (hasRedirectedRef.current) {
+      console.log('✅ Already checked redirect, staying on page')
       return
     }
-    
-    // Guard 3: Only redirect if loading is complete AND cart is empty
-    console.warn('⚠️ Cart empty after loading, redirecting to /cart')
-    navigate('/cart')
-  }, [isLoading]) // Remove navigate from deps! Only depend on isLoading state
+
+    // If cart is empty after loading, redirect once
+    if (cartItems.length === 0) {
+      console.warn('⚠️ Cart empty, redirecting to /cart')
+      hasRedirectedRef.current = true
+      navigate('/cart')
+    } else {
+      console.log('✅ Cart has items, staying on checkout')
+    }
+  }, [isLoading]) // Only isLoading!
 
   return (
     <div className="min-h-screen bg-background w-full">
