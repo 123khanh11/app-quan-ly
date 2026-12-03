@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { X, Chrome, Loader, LogOut, User, Plus } from 'lucide-react'
+import { createPortal } from 'react-dom'
 import { supabase } from '@/services/supabase'
 
 interface LoginModalProps {
@@ -40,14 +41,12 @@ export function LoginModal({ isOpen, onClose, user, onLogout }: LoginModalProps)
   }, [onClose, user])
 
   if (!isOpen) {
-    return (
-      <div className="hidden" aria-hidden="true" />
-    )
+    return null
   }
 
   // ===== LOGIN VIEW =====
   if (view === 'login') {
-    return (
+    return createPortal(
       <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
         <div className="bg-white rounded-lg shadow-lg max-w-md w-full">
           <div className="flex justify-between items-center p-6 border-b">
@@ -119,13 +118,14 @@ export function LoginModal({ isOpen, onClose, user, onLogout }: LoginModalProps)
             </p>
           </div>
         </div>
-      </div>
+      </div>,
+      document.body
     )
   }
 
   // ===== ACCOUNT MENU VIEW =====
   if (view === 'account') {
-    return (
+    return createPortal(
       <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
         <div className="bg-white rounded-lg shadow-lg max-w-md w-full">
           <div className="flex justify-between items-center p-6 border-b">
@@ -269,7 +269,7 @@ export function LoginModal({ isOpen, onClose, user, onLogout }: LoginModalProps)
 
   // ===== ACCOUNT CHOOSER VIEW =====
   if (view === 'chooser') {
-    return (
+    return createPortal(
       <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
         <div className="bg-white rounded-lg shadow-lg max-w-md w-full">
           <div className="flex justify-between items-center p-6 border-b">
@@ -356,7 +356,8 @@ export function LoginModal({ isOpen, onClose, user, onLogout }: LoginModalProps)
             </p>
           </div>
         </div>
-      </div>
+      </div>,
+      document.body
     )
   }
 

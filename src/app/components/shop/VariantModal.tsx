@@ -1,7 +1,8 @@
 'use client'
 
 import { X } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, Fragment } from 'react'
+import { createPortal } from 'react-dom'
 
 interface VariantProduct {
   sku: string
@@ -35,15 +36,13 @@ export function VariantModal({ variant, products, isOpen, onClose }: VariantModa
   }, [isOpen, onClose])
 
   if (!isOpen || !variant) {
-    return (
-      <div className="hidden" aria-hidden="true" />
-    )
+    return null
   }
 
   const variantLabel = `${variant.color || 'Không có màu'}${variant.size ? ' - ' + variant.size : ''}`
 
-  return (
-    <>
+  return createPortal(
+    <Fragment>
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/50 z-40"
@@ -121,6 +120,7 @@ export function VariantModal({ variant, products, isOpen, onClose }: VariantModa
           </div>
         </div>
       </div>
-    </>
+    </Fragment>,
+    document.body
   )
 }
