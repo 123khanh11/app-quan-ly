@@ -5,6 +5,8 @@ import AuthCallbackPage from './pages/auth/callback'
 
 export function Router() {
   const [currentPage, setCurrentPage] = useState('home')
+  const [selectedCategoryId, setSelectedCategoryId] = useState('')
+  const [selectedCategoryName, setSelectedCategoryName] = useState('')
 
   // Listen to URL changes
   useEffect(() => {
@@ -37,12 +39,28 @@ export function Router() {
     }
   }
 
+  const handleClearCategory = () => {
+    setSelectedCategoryId('')
+    setSelectedCategoryName('')
+  }
+
+  const handleSelectCategory = (categoryId: string, categoryName: string) => {
+    setSelectedCategoryId(categoryId)
+    setSelectedCategoryName(categoryName)
+  }
+
   switch (currentPage) {
     case 'login':
       return <LoginPage />
     case 'auth-callback':
       return <AuthCallbackPage />
     default:
-      return <ShopHome />
+      return (
+        <ShopHome
+          selectedCategoryId={selectedCategoryId}
+          selectedCategoryName={selectedCategoryName}
+          onClearCategory={handleClearCategory}
+        />
+      )
   }
 }

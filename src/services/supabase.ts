@@ -442,7 +442,7 @@ export async function getProductDetails(productId: string): Promise<ProductDetai
       product_price: data.sale_price,
       original_price: data.original_price,
       category_id: data.category_id,
-      category_name: data.categories?.name || '',
+      category_name: (Array.isArray(data.categories) && data.categories.length > 0) ? data.categories[0].name : '',
       product_image: data.image_url,
       product_images: productImages,
       allVariantImages: allVariantImages.length > 0 ? allVariantImages : productImages,

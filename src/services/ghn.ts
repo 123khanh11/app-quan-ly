@@ -1,10 +1,10 @@
 // GHN Shipping API Configuration
 const GHN_CONFIG = {
-  TOKEN: import.meta.env.VITE_GHN_TOKEN || '',
-  SHOP_ID: import.meta.env.VITE_GHN_SHOP_ID || '',
+  TOKEN: (import.meta as any).env.VITE_GHN_TOKEN || '',
+  SHOP_ID: (import.meta as any).env.VITE_GHN_SHOP_ID || '',
   // Dev: https://dev-online-gateway.ghn.vn
   // Production: https://online-gateway.ghn.vn
-  API_URL: import.meta.env.VITE_GHN_API_URL || 'https://dev-online-gateway.ghn.vn/shiip/public-api/v2',
+  API_URL: (import.meta as any).env.VITE_GHN_API_URL || 'https://dev-online-gateway.ghn.vn/shiip/public-api/v2',
 }
 
 // Headers for GHN API

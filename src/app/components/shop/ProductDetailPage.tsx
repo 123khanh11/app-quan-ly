@@ -139,16 +139,12 @@ export function ProductDetailPage({ productId, onBack, onNavigate }: ProductDeta
       return
     }
 
-    const weightInGrams = (selectedVariant.weight_kg ?? 0.5) * 1000
+    const weightInGrams = (500) // default 500g
     
     console.log('🛒 [AddToCart] Selected variant:', {
       variant_id: selectedVariant.variant_id,
       product_name: product.product_name,
-      weight_kg_raw: selectedVariant.weight_kg,
       weight_grams: weightInGrams,
-      length_cm: selectedVariant.length_cm,
-      width_cm: selectedVariant.width_cm,
-      height_cm: selectedVariant.height_cm,
       quantity,
     })
 
@@ -162,10 +158,10 @@ export function ProductDetailPage({ productId, onBack, onNavigate }: ProductDeta
       color: selectedVariant.color || '',
       size: selectedVariant.size || '',
       sku: selectedVariant.sku,
-      weight: weightInGrams, // Convert kg to gram (default 0.5kg = 500g)
-      length: selectedVariant.length_cm ?? 20,
-      width: selectedVariant.width_cm ?? 20,
-      height: selectedVariant.height_cm ?? 20,
+      weight: weightInGrams, // default 500g
+      length: 20,
+      width: 20,
+      height: 20,
     })
 
     alert(`✅ Đã thêm "${product.product_name}" vào giỏ hàng`)

@@ -4,7 +4,7 @@ import { Heart, ShoppingCart } from 'lucide-react'
 import { getProducts, Product } from '@/services/supabase'
 import { useCart } from '@/app/context/CartContext'
 import { useFavorites } from '@/app/context/FavoritesContext'
-import { ProductDetail } from '@/app/pages/ProductDetail'
+import { ProductDetailPage } from './ProductDetailPage'
 
 interface ShopHomeProps {
   selectedCategoryId: string
