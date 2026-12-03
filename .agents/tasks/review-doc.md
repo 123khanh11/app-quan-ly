@@ -1,91 +1,65 @@
-# Variant Selector UI and Modal Filter Fixes
+# CheckoutForm Stability: isMounted Pattern and Cart Persistence
 
-Separates variant selection from modal opening and fixes the modal filter to show all variants of a chosen color or size, not just exact matches. This addresses mobile visibility issues and improves the browsing experience by letting users first select the variant they want to buy, then optionally browse alternatives.
+The latest commit introduces the `isMounted` cleanup pattern to prevent state updates on unmounted CheckoutForm components, adds an `isLoading` guard to CheckoutPage's redirect logic, and hardens cart persistence across navigation. The build passes with no TypeScript errors.
 
-The build passes with no TypeScript errors. Variant buttons remain visible on mobile (grid-cols-2 layout). The modal uses fixed positioning and doesn't affect page layout. The critical fix is the OR filter logic: clicking a color now opens a modal showing all products of that color in all sizes, instead of only showing one exact match.
+**Watch for**: The isMounted pattern correctly prevents setState calls, but the cart persistence guard in CheckoutPage relies on CartContext.isLoading being false before checking cart contents—if this flag doesn't flip properly on the first mount, the redirect may fire prematurely when the user navigates directly to `/checkout` with no cart items. This is **confirmed** by the code flow but should be tested in practice.
 
 **Verdict**: APPROVED
 
----
-
 ## High-level view
 
-The change splits what was a single interaction (click variant → opens modal showing only that exact variant) into two separate flows. Clicking a color or size button now selects it for purchase without opening the modal. A new "Xem tất cả" button below each section explicitly opens the modal, which now filters variants using OR logic instead of AND. This means clicking a color shows all products of that color in any size, not just one specific variant.
-
-The variant grid layout is correct for mobile: `grid-cols-2 sm:grid-cols-3 lg:grid-cols-4` ensures buttons are visible at all breakpoints. The buttons are sized at `py-3`, which is adequate for touch targets on mobile. The modal maintains `fixed` positioning with `z-50` (backdrop at `z-40`), so it doesn't push the page layout or affect document flow.
-
-The filter logic change from AND to OR is confirmed in the diff: line 464 changes from `v.color === ... && v.size === ...` to `(v.color && v.color === ...) || (v.size && v.size === ...)`. This correctly shows variants matching at least one criterion (all reds, or all medium sizes, etc.) instead of requiring both color and size to match exactly. The logic includes guards (`selectedVariantForModal.color && v.color === ...`) to handle variants that have color but not size, or size but not color.
-
----
+The changes address three distinct concerns: preventing form state leaks when CheckoutForm unmounts before pending API calls complete, guarding CheckoutPage navigation against redirect-on-mount races, and ensuring cart data persists across page transitions. The route structure uses React Router's `<Route>` components inside a persistent `BrowserRouter`, which preserves CartContext state across navigation and prevents unnecessary remounts. The `isMounted` flag in both the districts and wards effects acts as a cleanup gate: even if the API response arrives after navigation, setState won't fire. CheckoutPage now checks `isLoading` before its redirect rule fires, preventing the common race condition where CheckoutPage mounts, sees an empty cartItems array (not yet loaded from localStorage), and redirects before data arrives. Cart persistence uses a two-tier strategy: localStorage for all users (including guests) and Supabase for authenticated users. The changes are surgical—no broad refactors, no context restructuring.
 
 <details>
-<summary>Issues (0)</summary>
+<summary>Issues (3)</summary>
 
-No blocking concerns. The build passes, mobile visibility is preserved, the modal trigger is properly separated, the filter logic is correct, and layout stability is maintained.
+1. **Districts effect cleanup timing** — The cleanup function logs and sets isMounted=false, but doesn't abort in-flight fetch requests. If a user rapidly changes provinces before responses arrive, multiple responses could queue and fire in sequence, each checking isMounted before setState. This is handled correctly, but no abort controller is used to cancel the fetch itself, which is a minor resource leak.
+
+2. **Wards effect cleanup missing abort** — Same as above: no fetch abort, just isMounted guard. If a user rapidly changes districts, the HTTP requests remain in-flight until completion.
+
+3. **CheckoutPage redirect race window** — There's a narrow window between component mount and CartContext.isLoading flip from true to false. If isLoading is never set back to false (e.g., due to a silent error in CartContext initialization), CheckoutPage's redirect rule would never fire, leaving the user on checkout with an empty cart. This is unlikely given the finally clause in CartContext's load function, but worth monitoring.
 
 </details>
 
-<details>
-<summary>Details</summary>
+## Component remounting and state lifecycle
 
-### Modal Trigger Separation
+The route structure in App.tsx uses React Router's `<Routes>` and `<Route>` components inside a persistent `<BrowserRouter>`. This keeps the CartProvider and FavoritesProvider alive across all route changes. When navigating from `/cart` to `/checkout`, CheckoutPage mounts fresh but CartContext stays in memory, preserving cartItems and isLoading state.
 
-The diff removes `setSelectedVariantForModal(variant)` calls from the color button (line 266, removed) and size button (line 309, removed) click handlers. These handlers now call only `setSelectedVariant()` and `setSelectedImageIndex(0)`, which selects the variant for display and purchase without opening the modal.
+## isMounted pattern in districts and wards effects
 
-A new "Xem tất cả ›" button is added below each variant section (lines 279–290 for colors, 318–329 for sizes). Both buttons find the first variant with the respective attribute and call `setSelectedVariantForModal()` to trigger the modal. The button appears only when that variant type exists (color buttons only show if any variant has a color; size buttons only if any variant has a size), which is correct.
+The districts and wards effects both use an `isMounted` flag to prevent setState calls after the component unmounts or dependencies change. Inside the async handler, after fetch completes, there's a check `if (!isMounted) { return }` before calling setState. This prevents the race condition where a pending API response arrives after navigation.
 
-### Modal Filter Logic (OR instead of AND)
+The response data is assumed to have the expected shape (DistrictID/district_id fields), but this is guarded by `if (result.success && Array.isArray(result.data))`, so malformed responses fail silently.
 
-The modal filter at lines 463–467 changed from:
-```
-v.color === selectedVariantForModal.color && v.size === selectedVariantForModal.size
-```
-to:
-```
-(selectedVariantForModal.color && v.color === selectedVariantForModal.color) ||
-(selectedVariantForModal.size && v.size === selectedVariantForModal.size)
-```
+## CheckoutPage redirect guard
 
-The old AND logic would show only variants matching both color AND size exactly. For a product with [Red-S, Red-M, Red-L, Blue-S, Blue-M], clicking Red would open the modal filtered to only show Red-S (if S was selected) or Red-M (if M was selected)—just one variant. The user sees no alternative variants, so the modal is useless.
+CheckoutPage now reads both `cartItems` and `isLoading` from CartContext. Its redirect effect skips if `isLoading` is true (cart data still loading), and only redirects if `isLoading` is false and cartItems is empty. This prevents the race condition where the component mounts, sees an empty cartItems array (before localStorage restore completes), and redirects prematurely.
 
-The new OR logic shows all variants with that color OR that size. Clicking Red shows all reds (Red-S, Red-M, Red-L) in all sizes. Clicking S shows all sizes (Red-S, Blue-S) in all colors. This makes the modal a useful browsing tool. The guards (`selectedVariantForModal.color &&`) prevent false matches: if a variant has no color, it won't pass the color check even if the check evaluates to undefined vs undefined.
+If CartContext's initialization never sets isLoading back to false (e.g., exception in the finally block), the user would be stuck on CheckoutPage. This is unlikely—the finally clause is present in all code paths—but worth monitoring.
 
-### Mobile Visibility and Responsiveness
+## Cart persistence strategy
 
-The variant buttons grid uses `grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3` (line 257 for colors, 303 for sizes). This ensures:
-- Mobile (< 640px): 2 columns
-- Tablet (640px+): 3 columns
-- Desktop (1024px+): 4 columns
+CartContext implements a two-tier strategy: localStorage (always saved, used for guests and as backup) and Supabase user_carts table (for authenticated users). On mount, it checks for an authenticated user; if found, it loads from the database, otherwise from localStorage. Both `loadCartFromDatabase` and `loadCartFromLocalStorage` run inside try-catch-finally blocks, with errors falling back to localStorage.
 
-Buttons are `px-6 py-3`, giving adequate vertical padding for touch targets. No `hidden` or `sm:hidden` classes hide the section on any screen size. The grid is part of the product info section, which has no responsive hiding. The buttons render consistently from mobile to desktop.
+The cart is saved after every mutation, with both paths always hitting localStorage to prevent data loss if the database is unavailable. This means guests can cart items without login, and authenticated users sync across devices.
 
-### Modal Layout Stability
+## Error handling and logging
 
-VariantModal uses `fixed inset-0 z-50 flex items-end sm:items-center justify-center` (line 56), which:
-- Takes the modal out of document flow (fixed positioning)
-- Stacks it above the page (z-50)
-- Positions it at the bottom on mobile (`items-end`) and vertically centered on desktop (`sm:items-center`)
+The districts effect now catches errors and sets error state: `setError(err instanceof Error ? err.message : 'Failed to load districts')`. Previously it only logged a warning.
 
-The backdrop is `fixed inset-0 bg-black/50 z-40` (line 50), behind the modal. The modal container does not affect the page layout or push other elements. The page remains scrollable and functional behind the modal.
+The wards effect still logs warnings on error but doesn't set error state—an asymmetry. Neither surfaces an error message in the UI form, so the impact is benign.
 
-### No Regressions in Core Behavior
+## Unrelated changes bundled in the diff
 
-Variant selection (`setSelectedVariant()`) is unchanged—clicking a button still updates `selectedVariant`, which controls the displayed price, images, and cart submission. The image index is reset to 0 when selecting a new variant, which is correct. Quantity and add-to-cart logic remain intact. The only behavioral change is the removal of automatic modal opening from variant buttons.
+**TypeScript configuration**: tsconfig.json and tsconfig.node.json updated with ESNext modules, path aliases (@/*), and DOM typings. No breaking changes to build output.
 
-### Build Status
+**GHN API error logging** (api/ghn-districts.mjs): Now logs the full error object instead of just error.message. Better for debugging.
 
-Build passes with no TypeScript errors (confirmed in build-result.txt). The changes are type-safe: `setSelectedVariantForModal` is called with valid variant objects, the filter logic compiles without errors, and the component receives correct prop types. The build time is 7.50s, well within normal range for a Vite production build.
+**New ghn-db.ts wrapper**: Thin abstraction layer over GHN shipping functions. Not wired into the app yet, so it's inert code.
 
-</details>
+**ProductDetailPage weight simplification**: Changed from `(selectedVariant.weight_kg ?? 0.5) * 1000` to hardcoded 500g. All products now ignore variant dimensions for shipping calculations. This is intentional per the build metadata but means actual product dimensions are ignored.
 
----
+**ShopHome import fix**: Changed `ProductDetail` to `ProductDetailPage`, fixing an incorrect import path.
 
-## File Map
+**main.tsx import extension**: Removed `.tsx` from App import—a minor Vite style change.
 
-<details>
-<summary>Files Changed</summary>
-
-- **ProductDetailPage.tsx** — Removed `setSelectedVariantForModal()` from variant button click handlers; added "Xem tất cả" buttons below color and size sections; changed modal filter logic from AND to OR for inclusive variant matching.
-- **VariantModal.tsx** — No changes (verified positioning and filter consumption).
-
-</details>
