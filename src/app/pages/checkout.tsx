@@ -11,19 +11,26 @@ export function CheckoutPage() {
   useEffect(() => {
     console.log('✅ CheckoutPage mounted, cartItems:', cartItems.length)
     return () => console.log('❌ CheckoutPage unmounted')
-  }, []) // Empty deps - run only once on mount
+  }, [])
 
-  // Handle redirect when cart is empty
+  // Handle redirect when cart is empty - ONLY after loading complete AND cart confirmed empty
   useEffect(() => {
-    // Guard: do not redirect while cart is still loading from DB/localStorage
-    if (isLoading) return
-    
-    // If no items in cart, redirect back to cart page
-    if (cartItems.length === 0) {
-      console.warn('⚠️ No cart items, redirecting to /cart')
-      navigate('/cart')
+    // Guard 1: Never redirect while loading
+    if (isLoading) {
+      console.log('⏳ Cart still loading, waiting...')
+      return
     }
-  }, [isLoading, cartItems.length, navigate]) // Only check actual values, not full array
+    
+    // Guard 2: If we have items, DON'T redirect
+    if (cartItems.length > 0) {
+      console.log('✅ Cart has items, stay on checkout')
+      return
+    }
+    
+    // Guard 3: Only redirect if loading is complete AND cart is empty
+    console.warn('⚠️ Cart empty after loading, redirecting to /cart')
+    navigate('/cart')
+  }, [isLoading]) // Remove navigate from deps! Only depend on isLoading state
 
   return (
     <div className="min-h-screen bg-background w-full">
