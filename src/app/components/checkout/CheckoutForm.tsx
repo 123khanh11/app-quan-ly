@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { useCart } from '@/app/context/CartContext'
 import { supabase } from '@/services/supabase'
 import { promotionService } from '@/services/promotionService'
@@ -30,9 +30,10 @@ interface CheckoutFormProps {
   onClose: () => void
   onShippingFeeChange?: (fee: number) => void
   onLoadingChange?: (loading: boolean) => void
+  appliedPromotion?: any
 }
 
-export function CheckoutForm({ onClose, onShippingFeeChange, onLoadingChange }: CheckoutFormProps) {
+export function CheckoutForm({ onClose, onShippingFeeChange, onLoadingChange, appliedPromotion }: CheckoutFormProps) {
   const { cartItems, clearCart } = useCart()
   const { loading: shippingLoading, data: shippingData, error: shippingError, warning: shippingWarning, calculateFee } = useShippingFee()
   
@@ -47,7 +48,8 @@ export function CheckoutForm({ onClose, onShippingFeeChange, onLoadingChange }: 
   const [loadingDistricts, setLoadingDistricts] = useState(false)
   const [loadingWards, setLoadingWards] = useState(false)
   const [shippingFee, setShippingFee] = useState<number>(DEFAULT_SHIPPING_FEE)
-  const [appliedPromotion, setAppliedPromotion] = useState<any>(null)
+  const [localAppliedPromotion, setLocalAppliedPromotion] = useState<any>(null)
+  const finalAppliedPromotion = useMemo(() => appliedPromotion || localAppliedPromotion, [appliedPromotion, localAppliedPromotion])
   const [userId, setUserId] = useState<string | null>(null)
   const [showPaymentModal, setShowPaymentModal] = useState(false)
   const [createdOrderId, setCreatedOrderId] = useState<string | null>(null)
@@ -94,13 +96,13 @@ export function CheckoutForm({ onClose, onShippingFeeChange, onLoadingChange }: 
         
         if (promo && promo.promotion_type === 'free_shipping') {
           hasFreeShippingPromo = true
-          setAppliedPromotion(promo)
+          setLocalAppliedPromotion(promo)
           break
         }
       }
 
       if (!hasFreeShippingPromo) {
-        setAppliedPromotion(null)
+        setLocalAppliedPromotion(null)
       }
     }
 

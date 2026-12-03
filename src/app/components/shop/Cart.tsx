@@ -367,7 +367,6 @@ export function CartPage() {
                   <CheckoutForm 
                     onClose={() => setIsCheckingOut(false)} 
                     onShippingFeeChange={(fee) => {
-                      // Apply promotion discount if applicable
                       const finalFee = appliedPromotion?.promotion_type === 'free_shipping' ? 0 : fee
                       setShippingFee(finalFee)
                     }}
