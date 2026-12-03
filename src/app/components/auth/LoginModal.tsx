@@ -55,7 +55,9 @@ export function LoginModal({ isOpen, onClose, user, onLogout }: LoginModalProps)
   }, [onClose, user])
 
   if (!isOpen) {
-    return null
+    return (
+      <div className="hidden" aria-hidden="true" />
+    )
   }
 
   // ===== LOGIN VIEW =====

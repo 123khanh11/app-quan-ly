@@ -35,7 +35,9 @@ export function VariantModal({ variant, products, isOpen, onClose }: VariantModa
   }, [isOpen, onClose])
 
   if (!isOpen || !variant) {
-    return null
+    return (
+      <div className="hidden" aria-hidden="true" />
+    )
   }
 
   const variantLabel = `${variant.color || 'Không có màu'}${variant.size ? ' - ' + variant.size : ''}`
