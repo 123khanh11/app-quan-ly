@@ -7,6 +7,7 @@ import { promotionService } from '@/services/promotionService'
 import { ga4Analytics, GA4Product } from '@/services/ga4Analytics'
 import { useShippingFee, formatShippingFee, getShippingFeeBreakdown } from '@/hooks/useShippingFee'
 import { PaymentModal } from './PaymentModal'
+import { Loader } from 'lucide-react'
 
 const DEFAULT_SHIPPING_FEE = 50000
 
@@ -524,13 +525,17 @@ export function CheckoutForm({ onClose, onShippingFeeChange, onLoadingChange }: 
             {provinces.map((p) => <option key={p.province_id} value={p.province_id}>{p.province_name}</option>)}
           </select>
 
-          <select value={formData.districtId} onChange={(e) => { const id = parseInt(e.target.value); const d = districts.find((x) => x.district_id === id); setFormData({ ...formData, districtId: id, district: d?.district_name || '', ward: '', wardCode: '' }); }} className="w-full px-3 py-2 border border-border rounded-md text-sm mb-2" required>
-            <option value="">Chọn Quận/Huyện</option>
+          <select value={formData.districtId} onChange={(e) => { const id = parseInt(e.target.value); const d = districts.find((x) => x.district_id === id); setFormData({ ...formData, districtId: id, district: d?.district_name || '', ward: '', wardCode: '' }); }} disabled={loadingDistricts} className="w-full px-3 py-2 border border-border rounded-md text-sm mb-2" required>
+            <option value="">
+              {loadingDistricts ? '⏳ Đang tải Huyện...' : 'Chọn Quận/Huyện'}
+            </option>
             {districts.map((d) => <option key={d.district_id} value={d.district_id}>{d.district_name}</option>)}
           </select>
 
-          <select value={formData.wardCode} onChange={(e) => { const w = wards.find((x) => x.ward_code === e.target.value); setFormData({ ...formData, wardCode: e.target.value, ward: w?.ward_name || '' }); }} className="w-full px-3 py-2 border border-border rounded-md text-sm mb-2" required>
-            <option value="">Chọn Phường/Xã</option>
+          <select value={formData.wardCode} onChange={(e) => { const w = wards.find((x) => x.ward_code === e.target.value); setFormData({ ...formData, wardCode: e.target.value, ward: w?.ward_name || '' }); }} disabled={loadingWards} className="w-full px-3 py-2 border border-border rounded-md text-sm mb-2" required>
+            <option value="">
+              {loadingWards ? '⏳ Đang tải Phường/Xã...' : 'Chọn Phường/Xã'}
+            </option>
             {wards.map((w) => <option key={w.ward_code} value={w.ward_code}>{w.ward_name}</option>)}
           </select>
 
