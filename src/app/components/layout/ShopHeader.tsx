@@ -50,7 +50,7 @@ export function ShopHeader({ onNavigate, onSelectCategory }: { onNavigate?: (pag
     checkAuth()
 
     // Listen to auth changes
-    const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (session?.user) {
         setUser(session.user)
       } else {
@@ -60,7 +60,9 @@ export function ShopHeader({ onNavigate, onSelectCategory }: { onNavigate?: (pag
     })
 
     return () => {
-      subscription?.subscription.unsubscribe()
+      if (subscription) {
+        subscription.unsubscribe()
+      }
     }
   }, [])
 

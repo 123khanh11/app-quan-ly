@@ -90,7 +90,7 @@ function AppContent() {
     checkAuth();
 
     // Listen to auth changes
-    const { data: subscription } = supabase.auth.onAuthStateChange(
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         console.log('Auth state changed:', event, session?.user?.email);
         if (session) {
@@ -102,7 +102,9 @@ function AppContent() {
     );
 
     return () => {
-      subscription?.subscription.unsubscribe();
+      if (subscription) {
+        subscription.unsubscribe();
+      }
     };
   }, []);
 
