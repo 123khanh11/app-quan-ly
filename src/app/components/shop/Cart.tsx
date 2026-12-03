@@ -1,15 +1,14 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Trash2, ShoppingCart, Plus, Minus } from 'lucide-react'
 import { useCart } from '@/app/context/CartContext'
 import { promotionService } from '@/services/promotionService'
 import { ga4Analytics, GA4Product } from '@/services/ga4Analytics'
-import { CheckoutForm } from '@/app/components/checkout/CheckoutForm'
 
 export function CartPage() {
   const { cartItems, removeFromCart, updateQuantity, clearCart, cartTotal } = useCart()
-  const [isCheckingOut, setIsCheckingOut] = useState(false)
-  const [shippingFee, setShippingFee] = useState<number>(40000) // Default shipping fee
-  const [loadingShipping, setLoadingShipping] = useState(false)
+  const navigate = useNavigate()
+  const [shippingFee, setShippingFee] = useState<number>(40000)
   const [appliedPromotion, setAppliedPromotion] = useState<any>(null)
 
   // Track GA4 view_cart event when component mounts or cartItems changes
@@ -301,26 +300,11 @@ export function CartPage() {
               <p className="text-xs text-muted-foreground text-center mt-2">💡 Phí vận chuyển sẽ được tính khi bạn nhập địa chỉ gửi hàng</p>
 
               <button
-                onClick={() => setIsCheckingOut(true)}
-                disabled={isCheckingOut}
+                onClick={() => navigate('/checkout')}
                 className="w-full mt-3 bg-primary text-white font-bold py-3 rounded-lg hover:bg-orange-600 transition-all active:scale-95 disabled:opacity-50 text-base"
               >
-                {isCheckingOut ? '⏳ Đang Xử Lý...' : '✅ Thanh Toán Ngay'}
+                ✅ Thanh Toán Ngay
               </button>
-
-              {isCheckingOut && (
-                <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
-                  <CheckoutForm 
-                    onClose={() => setIsCheckingOut(false)} 
-                    onShippingFeeChange={(fee) => {
-                      const finalFee = appliedPromotion?.promotion_type === 'free_shipping' ? 0 : fee
-                      setShippingFee(finalFee)
-                    }}
-                    onLoadingChange={setLoadingShipping}
-                    appliedPromotion={appliedPromotion}
-                  />
-                </div>
-              )}
             </div>
           </div>
 

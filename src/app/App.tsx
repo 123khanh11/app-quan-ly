@@ -5,6 +5,7 @@ import { FavoritesProvider } from "@/app/context/FavoritesContext";
 import { ga4Analytics } from "@/services/ga4Analytics";
 import { ShopHome } from "@/app/components/shop/ShopHome";
 import { CartPage } from "@/app/components/shop/Cart";
+import { CheckoutPage } from "@/app/pages/checkout";
 import { OrderTrackingPage } from "@/app/components/shop/OrderTracking";
 import { FavoritesPage } from "@/app/components/shop/FavoritesPage";
 import { ProductDetailPage as ProductDetailPageComponent } from "@/app/components/shop/ProductDetailPage";
@@ -205,6 +206,7 @@ function AppContent() {
             } />
             <Route path="/products/:productId" element={<ProductDetailPageRoute />} />
             <Route path="/cart" element={<CartPage />} />
+            <Route path="/checkout" element={<CheckoutPage />} />
             <Route path="/favorites" element={<FavoritesPage />} />
             <Route path="/order/:orderId" element={<OrderTrackingPage orderId={selectedOrderId} />} />
           </Routes>
